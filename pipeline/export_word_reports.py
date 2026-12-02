@@ -370,26 +370,17 @@ def build_raster_report():
 # section, and a scope note up front (see analyze_obstacles_diff_montenegro.py)
 # ---------------------------------------------------------------------------
 
-def build_montenegro_obstacle_report():
-    rows = obs_mne_mod.load_rows()
-    doc = Document()
-
-    add_title(doc, "DEM vs. Obstacle Base — Analysis (Montenegro)")
-    overall = {}
-    for field_key in obs_mne_mod.FIELDS:
-        values = obs_mne_mod.values_for(rows, field_key)
-        overall[field_key] = obs_mne_mod.compute_stats(values)
-
-    n_total = len(rows)
-    add_intro(
-        doc,
+def _montenegro_intro(n_total):
+    return (
         f"{n_total:,} obstacles compared against Copernicus DEM GLO-30 (no local "
         f"high-resolution ground-truth DEM is available for Montenegro, unlike Austria — "
         f"see docs/montenegro.md). Generated from obstacles_dem_diff.csv. "
-        f"Field definitions: docs/output_fields.md.",
+        f"Field definitions: docs/output_fields.md."
     )
 
-    scope_p = doc.add_paragraph(
+
+def _montenegro_scope(n_total):
+    return (
         "Scope, read before comparing to Austria: Montenegro's obstacle list is sourced "
         "from AIP ENR 5.4 (“Air Navigation Obstacles”), which by its own stated scope "
         "covers only permanent obstacles ≥328 FT (100 M) AGL — not a full national "
@@ -402,6 +393,64 @@ def build_montenegro_obstacle_report():
         "Trieste height/EPSG:5195, turned out to have no working PROJ transformation grid; "
         "see docs/montenegro.md for the full story)."
     )
+
+
+def build_montenegro_obstacle_report():
+    return build_enr54_obstacle_report(
+        "Montenegro", obs_mne_mod.DIFF_CSV, _montenegro_intro, _montenegro_scope,
+        "CopDem_Montenegro_Obstacle_Analysis.docx", chart_prefix="mne",
+        docs_page="montenegro.md")
+
+
+def build_serbia_obstacle_report():
+    import analyze_obstacles_diff_serbia as srb
+
+    def intro(n_total):
+        return (
+            f"{n_total:,} obstacles compared against Copernicus DEM GLO-30 (no local "
+            f"high-resolution ground-truth DEM is used for Serbia — see docs/serbia.md). "
+            f"Generated from obstacles_dem_diff.csv. Field definitions: docs/output_fields.md."
+        )
+
+    rows = obs_mne_mod.load_rows(srb.DIFF_CSV)
+    n_wt = sum(1 for r in rows if r["obstacle_type"] == "Wind turbine")
+
+    def scope(n_total):
+        return (
+            "Scope, read before comparing to Austria: Serbia's obstacle list is sourced from "
+            "AIP ENR 5.4 (“Air Navigation Obstacles”, section “a) Srbija” of the joint "
+            "Serbia/Montenegro VFR AIP), which by its own stated scope covers only permanent "
+            "obstacles ≥328 FT (100 M) AGL — not a full national obstacle inventory like "
+            f"Austria's dataset. That's why n={n_total} here vs. ~1,932 for Austria. Type mix: "
+            f"{srb.type_mix_text(rows)}. Wind turbines ({n_wt} of {n_total}) dominate, nearly all "
+            "in the flat Vojvodina/Banat lowlands, so these figures mostly describe CopDEM over "
+            "flat, open terrain (no obstacles are listed south of ~43.6°N). Vertical datum: "
+            "EGM96, per SMATSA's AIP GEN 2.1, shared with Montenegro (see docs/serbia.md)."
+        )
+
+    return build_enr54_obstacle_report(
+        "Serbia", srb.DIFF_CSV, intro, scope, "CopDem_Serbia_Obstacle_Analysis.docx",
+        chart_prefix="srb", docs_page="serbia.md", n_bins=srb.N_BINS)
+
+
+def build_enr54_obstacle_report(country, diff_csv, intro_fn, scope_fn, out_name,
+                                chart_prefix, docs_page, n_bins=16, output_dir=None):
+    """Shared body for the SMATSA ENR 5.4-sourced countries (Montenegro,
+    Serbia): CopDEM only, scope note up front. intro_fn/scope_fn take n_total
+    and return the country-specific paragraphs."""
+    rows = obs_mne_mod.load_rows(diff_csv)
+    doc = Document()
+
+    add_title(doc, f"DEM vs. Obstacle Base — Analysis ({country})")
+    overall = {}
+    for field_key in obs_mne_mod.FIELDS:
+        values = obs_mne_mod.values_for(rows, field_key)
+        overall[field_key] = obs_mne_mod.compute_stats(values)
+
+    n_total = len(rows)
+    add_intro(doc, intro_fn(n_total))
+
+    scope_p = doc.add_paragraph(scope_fn(n_total))
     for run in scope_p.runs:
         run.font.size = Pt(9)
         run.font.italic = True
@@ -457,8 +506,8 @@ def build_montenegro_obstacle_report():
         ]])
 
         values = obs_mne_mod.values_for(rows, field_key)
-        bins = obs_mne_mod.histogram(values)
-        hist_path = TMP_CHART_DIR / f"hist_mne_{field_key}.png"
+        bins = obs_mne_mod.histogram(values, n_bins)
+        hist_path = TMP_CHART_DIR / f"hist_{chart_prefix}_{field_key}.png"
         plot_histogram(bins, hist_path, xlabel=f"{meta['label']} (m)")
         doc.add_paragraph("Distribution (whole dataset):").runs[0].font.bold = True
         add_image(doc, hist_path)
@@ -475,18 +524,18 @@ def build_montenegro_obstacle_report():
             ])
         add_table(doc, type_headers, type_rows, col_widths_cm=[3.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5])
 
-        bar_path = TMP_CHART_DIR / f"bar_mne_{field_key}.png"
+        bar_path = TMP_CHART_DIR / f"bar_{chart_prefix}_{field_key}.png"
         plot_by_type_bar(type_stats, bar_path, obs_mne_mod.MIN_TYPE_N_FOR_NOTE)
         add_image(doc, bar_path)
 
     doc.add_heading("Notes", level=1)
     doc.add_paragraph(
         f"† obstacle type with n < {obs_mne_mod.MIN_TYPE_N_FOR_NOTE} — too few points for a "
-        "stable mean. See docs/montenegro.md for sampling method, the vertical-datum decision, "
+        f"stable mean. See docs/{docs_page} for sampling method, the vertical-datum decision, "
         "and known limitations."
     )
 
-    out_path = OUTPUT_DIR / "CopDem_Montenegro_Obstacle_Analysis.docx"
+    out_path = (output_dir or OUTPUT_DIR) / out_name
     doc.save(out_path)
     print(f"wrote {out_path}")
     return out_path
@@ -496,3 +545,4 @@ if __name__ == "__main__":
     build_obstacle_report()
     build_raster_report()
     build_montenegro_obstacle_report()
+    build_serbia_obstacle_report()

@@ -87,6 +87,13 @@ SOURCE_VERTICAL_CRS = {
     # without checking (contrast with Austria, where EGM96 was explicitly
     # NOT what the source used). See docs/montenegro.md.
     "ME": EGM96,
+    # Serbia obstacle data set - the SAME document as Montenegro's (VFR AIP
+    # Srbija/Crna Gora, ENR 5.4, section "a) Srbija"), published by the same
+    # provider (SMATSA) under the same GEN 2.1 section 4.2 EGM96 statement,
+    # which covers both states. Serbia's national height system is also
+    # Trieste-referenced (same PROJ dead end as EPSG:5195 above), so the
+    # same reasoning and the same answer apply. See docs/serbia.md.
+    "RS": EGM96,
 }
 
 _transformer_cache = {}

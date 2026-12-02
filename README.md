@@ -22,6 +22,11 @@ what a column in the output data means.
     build the QGIS visualization inputs (see [docs/qgis_project.md](docs/qgis_project.md))
   - `_rasterio_compat.py` — a Windows/rasterio DLL-load workaround; import
     it before `rasterio` in any script that needs it
+- **Montenegro and Serbia** — both sourced from the joint SMATSA VFR AIP
+  ENR 5.4 PDF. See [docs/montenegro.md](docs/montenegro.md) and
+  [docs/serbia.md](docs/serbia.md). Serbia runs end to end with
+  `python pipeline/run_serbia.py`. QGIS projects: `copdem_montenegro.qgs`,
+  `copdem_serbia.qgs`.
 - **`copdem_austria.qgs`** (+ `copdem_austria_attachments.zip`) — the QGIS
   project. **Now edited live in QGIS, not regenerated from
   `build_qgis_project.py`** — see [docs/qgis_project.md](docs/qgis_project.md)'s

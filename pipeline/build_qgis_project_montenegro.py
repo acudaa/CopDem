@@ -210,16 +210,22 @@ def _build_esri_background_layer(layer_id):
     return maplayer
 
 
-def build_project():
-    diff_id = "obstacles_diff_mne_" + uuid4().hex[:8]
-    obstacles_id = "obstacles_points_mne_" + uuid4().hex[:8]
-    undulation_id = "egm96_undulation_mne_" + uuid4().hex[:8]
-    dem_egm96_id = "dem_egm96_mne_" + uuid4().hex[:8]
-    dem_id = "dem_mosaic_mne_" + uuid4().hex[:8]
-    ortho_id = "esri_ortho_mne_" + uuid4().hex[:8]
+def build_project(country="Montenegro", code="mne", dem_vrt=DEM_VRT, dem_egm96_tif=DEM_EGM96_TIF,
+                  undulation_tif=UNDULATION_TIF, obstacles_geojson=OBSTACLES_GEOJSON,
+                  diff_geojson=DIFF_GEOJSON, output_qgs=OUTPUT_QGS):
+    """Defaults are Montenegro's. NOTE: copdem_montenegro.qgs is edited live
+    in QGIS - running with defaults overwrites those edits. Serbia
+    (run_serbia.py) passes its own paths/output."""
+    diff_id = f"obstacles_diff_{code}_" + uuid4().hex[:8]
+    obstacles_id = f"obstacles_points_{code}_" + uuid4().hex[:8]
+    undulation_id = f"egm96_undulation_{code}_" + uuid4().hex[:8]
+    dem_egm96_id = f"dem_egm96_{code}_" + uuid4().hex[:8]
+    dem_id = f"dem_mosaic_{code}_" + uuid4().hex[:8]
+    ortho_id = f"esri_ortho_{code}_" + uuid4().hex[:8]
 
-    qgis_root = ET.Element("qgis", projectname="CopDem - Montenegro DEM Validation", version="3.34.0")
-    ET.SubElement(qgis_root, "title").text = "CopDem - Montenegro DEM Validation"
+    title = f"CopDem - {country} DEM Validation"
+    qgis_root = ET.Element("qgis", projectname=title, version="3.34.0")
+    ET.SubElement(qgis_root, "title").text = title
     ET.SubElement(qgis_root, "homePath", path="")
 
     project_crs = ET.SubElement(qgis_root, "projectCrs")
@@ -235,30 +241,30 @@ def build_project():
     ET.SubElement(layer_tree, "layer-tree-layer", providerKey="gdal", id=dem_egm96_id,
                   name="Copernicus DEM GLO-30, recalculated to EGM96")
     ET.SubElement(layer_tree, "layer-tree-layer", providerKey="gdal", id=dem_id,
-                  name="Copernicus DEM GLO-30 (Montenegro mosaic, native EGM2008)")
+                  name=f"Copernicus DEM GLO-30 ({country} mosaic, native EGM2008)")
     ET.SubElement(layer_tree, "layer-tree-layer", providerKey="wms", id=ortho_id,
                   name="ESRI Satellite (ArcGIS/World_Imagery, background)")
 
-    with __import__("rasterio").open(UNDULATION_TIF) as src:
+    with __import__("rasterio").open(undulation_tif) as src:
         import numpy as np
         data = src.read(1, out_shape=(1, max(1, src.height // 10), max(1, src.width // 10)))
         u_vmin, u_vmax = float(np.nanmin(data)), float(np.nanmax(data))
 
     project_layers = ET.SubElement(qgis_root, "projectlayers")
-    project_layers.append(_build_diff_layer(diff_id, DIFF_GEOJSON, "DEM vs obstacle base - difference (error_single_m)"))
-    project_layers.append(_build_points_layer(obstacles_id, OBSTACLES_GEOJSON, "Obstacles (simple points)"))
+    project_layers.append(_build_diff_layer(diff_id, diff_geojson, "DEM vs obstacle base - difference (error_single_m)"))
+    project_layers.append(_build_points_layer(obstacles_id, obstacles_geojson, "Obstacles (simple points)"))
     project_layers.append(_build_diverging_raster_layer(
-        undulation_id, UNDULATION_TIF, "EGM96 vs EGM2008 undulation correction (m)", u_vmin, u_vmax))
-    project_layers.append(_build_dem_layer(dem_egm96_id, DEM_EGM96_TIF, "Copernicus DEM GLO-30, recalculated to EGM96"))
-    project_layers.append(_build_dem_layer(dem_id, DEM_VRT, "Copernicus DEM GLO-30 (Montenegro mosaic, native EGM2008)"))
+        undulation_id, undulation_tif, "EGM96 vs EGM2008 undulation correction (m)", u_vmin, u_vmax))
+    project_layers.append(_build_dem_layer(dem_egm96_id, dem_egm96_tif, "Copernicus DEM GLO-30, recalculated to EGM96"))
+    project_layers.append(_build_dem_layer(dem_id, dem_vrt, f"Copernicus DEM GLO-30 ({country} mosaic, native EGM2008)"))
     project_layers.append(_build_esri_background_layer(ortho_id))
 
     tree = ET.ElementTree(qgis_root)
     ET.indent(tree, space="  ")
-    tree.write(OUTPUT_QGS, encoding="UTF-8", xml_declaration=True)
-    print(f"wrote {OUTPUT_QGS}")
+    tree.write(output_qgs, encoding="UTF-8", xml_declaration=True)
+    print(f"wrote {output_qgs}")
 
-    ET.parse(OUTPUT_QGS)
+    ET.parse(output_qgs)
     print("re-parsed OK (well-formed XML)")
 
 

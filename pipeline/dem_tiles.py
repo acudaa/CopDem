@@ -34,6 +34,12 @@ AUSTRIA_BBOX = (9.5, 46.35, 17.2, 49.05)
 # the coast/Albania border) aren't right at a chunk edge.
 MONTENEGRO_BBOX = (18.35, 41.75, 20.45, 43.65)
 
+# Approximate bounding box for Serbia (whole country, incl. Kosovo's extent
+# to the south — the ENR 5.4 obstacles themselves only span ~19.6-21.2E,
+# 43.6-46.1N, but the country-wide mosaic is kept for the QGIS project, same
+# as Austria/Montenegro).
+SERBIA_BBOX = (18.80, 41.85, 23.05, 46.20)
+
 METERS_PER_DEG_LAT = 111_320  # ~constant everywhere
 TARGET_RESOLUTION_M = 30
 

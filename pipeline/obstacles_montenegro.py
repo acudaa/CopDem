@@ -54,7 +54,10 @@ LAT_RE = re.compile(r"(\d{6}(?:\.\d)?)N")
 LON_RE = re.compile(r"(\d{7}(?:\.\d)?)E")
 ELEV_HGT_RE = re.compile(r"(\d+)\s*/\s*(\d+)")
 LIT_RE = re.compile(r"\b(Yes|No)\b")
-LGT_TYPE_COLOUR_RE = re.compile(r"FLG\s*/\s*[A-Z]|Data not AVBL")
+# FLG (flashing) is the only light type in the Montenegro section; Serbia's
+# section (obstacles_serbia.py, same PDF) also uses LIM etc. - the superset
+# matches identically on Montenegro's rows.
+LGT_TYPE_COLOUR_RE = re.compile(r"\b(?:FLG|LIM|FIX|OCC|FBN|ISO)\s*/\s*[A-Z]+|Data not AVBL")
 
 # Known English obstacle-type keywords seen in the Montenegro section as of
 # AIRAC AMDT 3/26. Extend this list (don't silently swallow unknown types)
@@ -79,8 +82,8 @@ def _dms_to_dd(digits: str, deg_len: int) -> float:
     return deg + minute / 60 + second / 3600
 
 
-def _extract_type(chunk: str):
-    for t in KNOWN_TYPES:
+def _extract_type(chunk: str, known_types=None):
+    for t in (known_types or KNOWN_TYPES):
         if t in chunk:
             return t
     return None
@@ -100,7 +103,11 @@ def _extract_location(chunk: str, type_word_sr: str):
 _TYPE_WORD_SR = {"Wind turbine": "Vetrogenerator", "Antenna": "Antena"}
 
 
-def _parse_chunk(designation, chunk):
+def _parse_chunk(designation, chunk, type_words_sr=None):
+    """type_words_sr: {English type keyword: Serbian type word}, in match
+    priority order. Defaults to Montenegro's; obstacles_serbia.py passes its
+    own (wider) table."""
+    type_words_sr = type_words_sr or _TYPE_WORD_SR
     lat_m = LAT_RE.search(chunk)
     lon_m = LON_RE.search(chunk)
     if not lat_m or not lon_m:
@@ -116,10 +123,10 @@ def _parse_chunk(designation, chunk):
         return None, f"{designation}: could not find ELEV/HGT GND pair"
     elev_top_amsl_ft, height_agl_ft = float(eh_m.group(1)), float(eh_m.group(2))
 
-    obstacle_type = _extract_type(chunk)
+    obstacle_type = _extract_type(chunk, list(type_words_sr))
     if obstacle_type is None:
         return None, f"{designation}: unrecognized obstacle type — add it to KNOWN_TYPES after checking the source"
-    location = _extract_location(chunk, _TYPE_WORD_SR[obstacle_type])
+    location = _extract_location(chunk, type_words_sr[obstacle_type])
 
     lit_m = LIT_RE.search(chunk[lon_m.end():])  # search past coordinates only —
     # "Yes"/"No" could in principle appear earlier in a place name, though it

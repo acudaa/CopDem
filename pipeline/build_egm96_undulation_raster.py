@@ -114,8 +114,10 @@ def _upsample_to_full_grid(coarse_grid, coarse_rows, coarse_cols, width, height)
     return out
 
 
-def build():
-    with rasterio.open(COPDEM_VRT) as src:
+def build(copdem_vrt=COPDEM_VRT, undulation_tif=UNDULATION_TIF, copdem_egm96_tif=COPDEM_EGM96_TIF):
+    """Defaults are Montenegro's; run_serbia.py passes Serbia's paths (same
+    EGM96 reasoning applies - one shared SMATSA AIP, see docs/serbia.md)."""
+    with rasterio.open(copdem_vrt) as src:
         width, height = src.width, src.height
         transform, crs = src.transform, src.crs
         profile = src.profile.copy()
@@ -130,25 +132,25 @@ def build():
                         compress="deflate", predictor=3, tiled=True,
                         blockxsize=256, blockysize=256)
 
-        UNDULATION_TIF.parent.mkdir(parents=True, exist_ok=True)
-        with rasterio.open(UNDULATION_TIF, "w", **profile) as dst:
+        undulation_tif.parent.mkdir(parents=True, exist_ok=True)
+        with rasterio.open(undulation_tif, "w", **profile) as dst:
             dst.write(correction, 1)
-        print(f"wrote {UNDULATION_TIF}")
+        print(f"wrote {undulation_tif}")
 
         # CopDEM recalculated to EGM96: EGM2008 = EGM96 + correction, so
         # EGM96 = EGM2008 - correction. Process in blocks to avoid holding
         # the whole ~40M-pixel array (plus CopDEM's own data) in memory
         # twice at once.
-        with rasterio.open(COPDEM_EGM96_TIF, "w", **profile) as dst:
+        with rasterio.open(copdem_egm96_tif, "w", **profile) as dst:
             for _, window in src.block_windows(1):
                 block = src.read(1, window=window)
                 row_off, col_off = window.row_off, window.col_off
                 corr_block = correction[row_off:row_off + window.height, col_off:col_off + window.width]
                 out_block = np.where(np.isnan(block), np.nan, block - corr_block).astype(np.float32)
                 dst.write(out_block, 1, window=window)
-        print(f"wrote {COPDEM_EGM96_TIF}")
+        print(f"wrote {copdem_egm96_tif}")
 
-    return UNDULATION_TIF, COPDEM_EGM96_TIF
+    return undulation_tif, copdem_egm96_tif
 
 
 if __name__ == "__main__":
