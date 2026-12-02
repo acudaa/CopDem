@@ -6,7 +6,7 @@ nothing here re-implements a step. Run from the repo root:
     python pipeline/run_serbia.py            # all steps
     python pipeline/run_serbia.py extract    # from a given step onward
 
-Steps: ingest, dem, vrt, extract, geojson, undulation, report, word, qgis.
+Steps: ingest, dem, vrt, extract, geojson, undulation, report, tiles, word, qgis.
 DEM fetch needs CDSE credentials in .env (see README). See docs/serbia.md.
 """
 import sys
@@ -64,6 +64,11 @@ def report():
     analyze_obstacles_diff_serbia.build_report()
 
 
+def tiles():
+    import copdem_tile_metadata
+    copdem_tile_metadata.build(POINTS_CSV, DATA / "copdem_tile_metadata" / "serbia_tiles.csv")
+
+
 def word():
     import export_word_reports
     export_word_reports.build_serbia_obstacle_report()
@@ -76,7 +81,7 @@ def qgis():
                      diff_geojson=DIFF_GEOJSON, output_qgs=OUTPUT_QGS)
 
 
-STEPS = [ingest, dem, vrt, extract, geojson, undulation, report, word, qgis]
+STEPS = [ingest, dem, vrt, extract, geojson, undulation, report, tiles, word, qgis]
 
 if __name__ == "__main__":
     names = [s.__name__ for s in STEPS]

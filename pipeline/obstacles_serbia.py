@@ -72,6 +72,18 @@ def load_obstacles(pdf_path=None):
             errors.append(err)
         else:
             row["elev_vertical_crs_epsg"] = SOURCE_VERTICAL_CRS["RS"]
+            # Remarks column "*" = "Tehnički izveštaj o merenju ne postoji /
+            # Survey report not AVBL" (footnote on each page). A bare "*"
+            # line is the per-row marker; the footnote itself starts "* T..."
+            # and can land inside the last chunk of a page, so it must not
+            # count.
+            row["survey_report_available"] = not any(
+                line.strip() == "*" for line in chunk.splitlines())
+            # Published coordinate resolution: "444146.1N" = 0.1 arcsec,
+            # "450930N" = 1 arcsec (~31 m N-S, ~22 m E-W here) - about one
+            # CopDEM pixel, so relevant to horizontal sampling uncertainty.
+            lat_m = mne.LAT_RE.search(chunk)
+            row["coord_resolution_arcsec"] = 0.1 if "." in lat_m.group(1) else 1.0
             obstacles.append(row)
 
     # Sanity: designations should be unique, and every one in the section

@@ -403,34 +403,10 @@ def build_montenegro_obstacle_report():
 
 
 def build_serbia_obstacle_report():
-    import analyze_obstacles_diff_serbia as srb
-
-    def intro(n_total):
-        return (
-            f"{n_total:,} obstacles compared against Copernicus DEM GLO-30 (no local "
-            f"high-resolution ground-truth DEM is used for Serbia — see docs/serbia.md). "
-            f"Generated from obstacles_dem_diff.csv. Field definitions: docs/output_fields.md."
-        )
-
-    rows = obs_mne_mod.load_rows(srb.DIFF_CSV)
-    n_wt = sum(1 for r in rows if r["obstacle_type"] == "Wind turbine")
-
-    def scope(n_total):
-        return (
-            "Scope: Serbia's obstacle list is sourced from AIP ENR 5.4 (“Air Navigation "
-            "Obstacles”, section “a) Srbija” of the VFR AIP Serbia/Montenegro), which by its own "
-            "stated scope covers only permanent obstacles ≥328 FT (100 M) AGL — not a full "
-            f"national obstacle inventory. Type mix: {srb.type_mix_text(rows)}. Wind turbines "
-            f"({n_wt} of {n_total}) dominate, nearly all in the flat Vojvodina/Banat lowlands, so "
-            "these figures mostly describe CopDEM over flat, open terrain (no obstacles are listed "
-            "south of ~43.6°N). Vertical datum of the obstacle data: EGM96, per SMATSA's AIP "
-            "GEN 2.1, converted to EGM2008."
-        )
-
-    return build_enr54_obstacle_report(
-        "Serbia", srb.DIFF_CSV, intro, scope, "CopDem_Serbia_Obstacle_Analysis.docx",
-        chart_prefix="srb", docs_page="serbia.md", bin_width=srb.BIN_WIDTH_M,
-        dist_heading=srb.dist_heading, hist_xlabel=f"{srb.PARAMETER} (m)")
+    # Serbia's Word report has its own structure (single-cell only, CopDEM
+    # features, critical analysis, annexes) - see word_report_serbia.py.
+    import word_report_serbia
+    return word_report_serbia.build()
 
 
 def build_enr54_obstacle_report(country, diff_csv, intro_fn, scope_fn, out_name,

@@ -144,6 +144,41 @@ Kosovo, outside the obstacle area. At the obstacle points it is −1.13 to
 | Word report | `reports/word/CopDem_Serbia_Obstacle_Analysis.docx` |
 | QGIS project | `copdem_serbia.qgs` (same layer stack as Montenegro's) |
 
+## Word report (`pipeline/word_report_serbia.py`)
+
+The Serbia Word report has its own structure, separate from Montenegro's
+shared builder. It covers the **single-cell comparison only** (no 5×5
+window), plus:
+
+- a short section on CopDEM's main features;
+- per-type and per-wind-farm figures with mean, ±LE90 range, min/max and
+  n. Figure and table numbers are Word SEQ fields;
+- a critical analysis section;
+- Annex A (input data and the 1° tiles used) and Annex B (processing steps).
+
+**Per-tile CopDEM accuracy** (`pipeline/copdem_tile_metadata.py`): for
+each 1° tile containing an obstacle, the official tile metadata XML and
+Accuracy Mask KML are read from the public Copernicus DEM AWS bucket
+(`copernicus-dem-30m`) and cached in `data/copdem_tile_metadata/`. The
+script records:
+
+- LE90/LE68 absolute vertical accuracy;
+- the number of valid **ICESat** points. The KML itself names ICESat as
+  the reference, so it isn't assumed;
+- the analysis date, quality remark, and the TanDEM-X acquisition count
+  and period.
+
+The XML and KML LE90 values are checked against each other. Serbia's 8
+tiles have LE90 1.69–1.93 m, and acquisitions run 2011–2014.
+
+**New per-obstacle fields** (Serbia CSV/GeoJSON):
+
+- `survey_report_available`: False where the AIP remarks column carries
+  "*" ("Tehnički izveštaj o merenju ne postoji / Survey report not AVBL"),
+  12 obstacles.
+- `coord_resolution_arcsec`: 0.1 or 1.0, the precision the coordinates
+  were published at.
+
 ## Code reuse (what was parameterized, not copied)
 
 Montenegro's scripts were turned into reusable functions, not copied a third
