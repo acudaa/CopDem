@@ -57,6 +57,13 @@ ESRI_XYZ_DATASOURCE = (
     "&url=https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D"
     "&zmax=19&zmin=0"
 )
+# ESRI "World Boundaries and Places" reference overlay (transparent PNG
+# tiles: country/admin boundaries and place names), drawn above the imagery.
+ESRI_PLACES_XYZ_DATASOURCE = (
+    "crs=EPSG:3857&format&type=xyz"
+    "&url=https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D"
+    "&zmax=19&zmin=0"
+)
 WEBMERCATOR_SRS_XML = """<spatialrefsys>
   <wkt>PROJCRS["WGS 84 / Pseudo-Mercator",BASEGEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4326]],CONVERSION["Popular Visualisation Pseudo-Mercator",METHOD["Popular Visualisation Pseudo Mercator",ID["EPSG",1024]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["False easting",0,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["easting (X)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (Y)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["unknown"],AREA["World between 85.06 S and 85.06 N"],BBOX[-85.06,-180,85.06,180]],ID["EPSG",3857]]</wkt>
   <proj4>+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs</proj4>
@@ -135,9 +142,7 @@ def _build_obstacles_labeling():
 
 def _build_diff_labeling():
     expression = (
-        "'1px: ' || round(\"error_single_m\", 1) || ' m'"
-        " || char(10) || "
-        "'5x5 median: ' || coalesce(round(\"error_5x5_median_m\", 1) || ' m', 'n/a')"
+        "'CopDEM − base: ' || round(\"error_single_m\", 1) || ' m'"
     )
     return _build_label_settings(expression, with_shadow=True, quad_offset="2", offset_mm="-4")
 
@@ -197,11 +202,12 @@ def _build_diff_layer(layer_id, diff_geojson_path, layer_name):
     return maplayer
 
 
-def _build_esri_background_layer(layer_id):
+def _build_esri_background_layer(layer_id, datasource=ESRI_XYZ_DATASOURCE,
+                                 name="ESRI Satellite (ArcGIS/World_Imagery, background)"):
     maplayer = ET.Element("maplayer", type="raster", hasScaleBasedVisibilityFlag="0")
     ET.SubElement(maplayer, "id").text = layer_id
-    ET.SubElement(maplayer, "datasource").text = ESRI_XYZ_DATASOURCE
-    ET.SubElement(maplayer, "layername").text = "ESRI Satellite (ArcGIS/World_Imagery, background)"
+    ET.SubElement(maplayer, "datasource").text = datasource
+    ET.SubElement(maplayer, "layername").text = name
     ET.SubElement(maplayer, "provider", encoding="UTF-8").text = "wms"
     srs = ET.SubElement(maplayer, "srs")
     srs.append(ET.fromstring(WEBMERCATOR_SRS_XML))
@@ -222,6 +228,7 @@ def build_project(country="Montenegro", code="mne", dem_vrt=DEM_VRT, dem_egm96_t
     dem_egm96_id = f"dem_egm96_{code}_" + uuid4().hex[:8]
     dem_id = f"dem_mosaic_{code}_" + uuid4().hex[:8]
     ortho_id = f"esri_ortho_{code}_" + uuid4().hex[:8]
+    places_id = f"esri_places_{code}_" + uuid4().hex[:8]
 
     title = f"CopDem - {country} DEM Validation"
     qgis_root = ET.Element("qgis", projectname=title, version="3.34.0")
@@ -277,13 +284,14 @@ def build_project(country="Montenegro", code="mne", dem_vrt=DEM_VRT, dem_egm96_t
         undulation_id: "EGM96 vs EGM2008 undulation correction (m)",
         dem_egm96_id: "CopDEM, recalculated to EGM96",
         dem_id: "CopDEM, EGM2008",
+        places_id: "ESRI Boundaries and Places (overlay)",
         ortho_id: "ESRI Satellite (ArcGIS/World_Imagery, background)",
     }
     layer_tree = ET.SubElement(qgis_root, "layer-tree-group")
     for layer_id, provider, checked in [
         (diff_id, "ogr", True), (obstacles_id, "ogr", True),
         (undulation_id, "gdal", False), (dem_egm96_id, "gdal", False),
-        (dem_id, "gdal", False), (ortho_id, "wms", True),
+        (dem_id, "gdal", False), (places_id, "wms", True), (ortho_id, "wms", True),
     ]:
         ET.SubElement(layer_tree, "layer-tree-layer", providerKey=provider, id=layer_id,
                       name=names[layer_id],
@@ -301,6 +309,7 @@ def build_project(country="Montenegro", code="mne", dem_vrt=DEM_VRT, dem_egm96_t
         undulation_id, undulation_tif, names[undulation_id], u_vmin, u_vmax))
     project_layers.append(_build_dem_layer(dem_egm96_id, dem_egm96_tif, names[dem_egm96_id]))
     project_layers.append(_build_dem_layer(dem_id, dem_vrt, names[dem_id]))
+    project_layers.append(_build_esri_background_layer(places_id, ESRI_PLACES_XYZ_DATASOURCE, names[places_id]))
     project_layers.append(_build_esri_background_layer(ortho_id))
 
     tree = ET.ElementTree(qgis_root)

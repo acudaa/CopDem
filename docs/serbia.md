@@ -148,13 +148,33 @@ Kosovo, outside the obstacle area. At the obstacle points it is −1.13 to
 
 The Serbia Word report has its own structure, separate from Montenegro's
 shared builder. It covers the **single-cell comparison only** (no 5×5
-window), plus:
+window). It is a **dry comparison of two datasets, each with its own stated
+uncertainty**: neither is treated as the truth, and the report does not
+validate either one or attribute discrepancies to either one. (The
+"Outliers investigated" notes above are working notes and are deliberately
+not carried into the report.) Structure:
 
-- a short section on CopDEM's main features;
-- per-type and per-wind-farm figures with mean, ±LE90 range, min/max and
-  n. Figure and table numbers are Word SEQ fields;
-- a critical analysis section;
-- Annex A (input data and the 1° tiles used) and Annex B (processing steps).
+- a document history table (no header row; `DOC_HISTORY` in the builder);
+- 1 Scope: what is compared, a stated-uncertainties table (CopDEM spec and
+  per-tile LE90 vs. the ICAO Area 1 requirement, plus AIP rounding and
+  coordinate resolution), and caveats on interpreting the discrepancies;
+- 2 Method, 3 Results. Figure 1 is the QGIS map, see below. Figures 3 and 4
+  are dot plots with one dot per obstacle and the mean as a tick. Figure 3
+  has a ±LE90 band for wind turbines only, and its axis is clipped at
+  +25 m, with LY_OBST_0017 shown as an off-scale arrowhead. Figure and
+  table numbers are Word SEQ fields;
+- 4 Analysis (factual numbers only) and Summary;
+- Annex A (CopDEM main features), Annex B (input data and the 1° tiles
+  used), Annex C (processing steps).
+
+**Figure 1** is rendered headless from `copdem_serbia.qgs` by
+`pipeline/render_qgis_figure.py`. The renderer must run under QGIS's
+Python: the `figure` step of `run_serbia.py` calls
+`C:\OSGeo4W\bin\python-qgis.bat`, and the `QGIS_PYTHON` environment
+variable overrides that path. The figure shows ESRI World Imagery, the
+ESRI World Boundaries and Places overlay, and the obstacle points. The
+same overlay layer is in the QGIS project. The project's map labels show
+only "CopDEM − base" (no 5×5 values).
 
 **Per-tile CopDEM accuracy** (`pipeline/copdem_tile_metadata.py`): for
 each 1° tile containing an obstacle, the official tile metadata XML and

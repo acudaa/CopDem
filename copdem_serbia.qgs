@@ -42,16 +42,17 @@
     </destinationsrs>
   </mapcanvas>
   <layer-tree-group>
-    <layer-tree-layer providerKey="ogr" id="obstacles_diff_srb_1a309878" name="CopDEM minus obstacle base" checked="Qt::Checked" expanded="1" />
-    <layer-tree-layer providerKey="ogr" id="obstacles_points_srb_9fe20478" name="Obstacles (simple points)" checked="Qt::Checked" expanded="1" />
-    <layer-tree-layer providerKey="gdal" id="egm96_undulation_srb_974e4ea8" name="EGM96 vs EGM2008 undulation correction (m)" checked="Qt::Unchecked" expanded="1" />
-    <layer-tree-layer providerKey="gdal" id="dem_egm96_srb_36264ec9" name="CopDEM, recalculated to EGM96" checked="Qt::Unchecked" expanded="1" />
-    <layer-tree-layer providerKey="gdal" id="dem_mosaic_srb_a4e80001" name="CopDEM, EGM2008" checked="Qt::Unchecked" expanded="1" />
-    <layer-tree-layer providerKey="wms" id="esri_ortho_srb_bcd61183" name="ESRI Satellite (ArcGIS/World_Imagery, background)" checked="Qt::Checked" expanded="1" />
+    <layer-tree-layer providerKey="ogr" id="obstacles_diff_srb_84e44be4" name="CopDEM minus obstacle base" checked="Qt::Checked" expanded="1" />
+    <layer-tree-layer providerKey="ogr" id="obstacles_points_srb_1e361800" name="Obstacles (simple points)" checked="Qt::Checked" expanded="1" />
+    <layer-tree-layer providerKey="gdal" id="egm96_undulation_srb_22f77799" name="EGM96 vs EGM2008 undulation correction (m)" checked="Qt::Unchecked" expanded="1" />
+    <layer-tree-layer providerKey="gdal" id="dem_egm96_srb_81296d87" name="CopDEM, recalculated to EGM96" checked="Qt::Unchecked" expanded="1" />
+    <layer-tree-layer providerKey="gdal" id="dem_mosaic_srb_12f3d45a" name="CopDEM, EGM2008" checked="Qt::Unchecked" expanded="1" />
+    <layer-tree-layer providerKey="wms" id="esri_places_srb_92507b7f" name="ESRI Boundaries and Places (overlay)" checked="Qt::Checked" expanded="1" />
+    <layer-tree-layer providerKey="wms" id="esri_ortho_srb_90cd992e" name="ESRI Satellite (ArcGIS/World_Imagery, background)" checked="Qt::Checked" expanded="1" />
   </layer-tree-group>
   <projectlayers>
     <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
-      <id>obstacles_diff_srb_1a309878</id>
+      <id>obstacles_diff_srb_84e44be4</id>
       <datasource>./data/obstacles/serbia/obstacles_dem_diff.geojson</datasource>
       <layername>CopDEM minus obstacle base</layername>
       <provider encoding="UTF-8">ogr</provider>
@@ -69,12 +70,12 @@
       </srs>
       <renderer-v3 type="graduatedSymbol" attr="error_single_m" graduatedMethod="GraduatedColor" symbollevels="0" enableorderby="0" forceraster="0">
         <ranges>
-          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (CopDEM well below obstacle base)" render="true" uuid="{782e3f7b-d750-44cc-90cc-06c0ed4ec6bd}" />
-          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{c85dd97e-1f93-42fd-a780-b348e09fcab0}" />
-          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{69131050-3cc4-4cb9-bd1d-387d0ece3be1}" />
-          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{5ecd602e-c088-4443-8e45-82a2e1f02836}" />
-          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{f0e4b101-ff93-41cd-8deb-d21c7a824524}" />
-          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (CopDEM well above obstacle base)" render="true" uuid="{9af2e1c2-97fc-4e6a-a44d-13b80c5378e2}" />
+          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (CopDEM well below obstacle base)" render="true" uuid="{11eb4c58-8fd5-40e1-96e6-a3e37dff38bf}" />
+          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{f0b29299-3d05-4f1d-9576-7aaf8707a673}" />
+          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{cd49164c-0704-4e32-b240-69338e19a4d0}" />
+          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{adabcfeb-bcd8-4127-aa7b-92fd1cb9dc86}" />
+          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{cefee2f8-34c1-41a0-805e-b3db93e5d8b8}" />
+          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (CopDEM well above obstacle base)" render="true" uuid="{2001bee7-492e-4d15-a881-e6c01ec98996}" />
         </ranges>
         <symbols>
           <symbol type="marker" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
@@ -177,7 +178,7 @@
       </renderer-v3>
       <labeling type="simple">
         <settings>
-          <text-style fieldName="'1px: ' || round(&quot;error_single_m&quot;, 1) || ' m' || char(10) || '5x5 median: ' || coalesce(round(&quot;error_5x5_median_m&quot;, 1) || ' m', 'n/a')" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="8" fontSizeUnit="Point" textColor="0,0,0,255" textOpacity="1" multilineHeight="1">
+          <text-style fieldName="'CopDEM − base: ' || round(&quot;error_single_m&quot;, 1) || ' m'" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="8" fontSizeUnit="Point" textColor="0,0,0,255" textOpacity="1" multilineHeight="1">
             <text-buffer bufferDraw="1" bufferSize="1" bufferSizeUnit="MM" bufferColor="255,255,255,255" bufferOpacity="1" bufferNoFill="0" />
           </text-style>
           <shadow shadowDraw="1" shadowUnder="0" shadowOffsetAngle="135" shadowOffsetDist="1" shadowOffsetGlobal="1" shadowOffsetUnit="MM" shadowRadius="1.5" shadowRadiusUnit="MM" shadowRadiusAlphaOnly="0" shadowOpacity="0.7" shadowColor="0,0,0,255" shadowScale="100" />
@@ -186,7 +187,7 @@
       </labeling>
     </maplayer>
     <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
-      <id>obstacles_points_srb_9fe20478</id>
+      <id>obstacles_points_srb_1e361800</id>
       <datasource>./data/obstacles/serbia/obstacles_simple_points.geojson</datasource>
       <layername>Obstacles (simple points)</layername>
       <provider encoding="UTF-8">ogr</provider>
@@ -232,7 +233,7 @@
       </labeling>
     </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>egm96_undulation_srb_974e4ea8</id>
+      <id>egm96_undulation_srb_22f77799</id>
       <datasource>./data/egm96_egm2008_undulation_serbia.tif</datasource>
       <layername>EGM96 vs EGM2008 undulation correction (m)</layername>
       <provider encoding="UTF-8">gdal</provider>
@@ -264,7 +265,7 @@
       </pipe>
     </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>dem_egm96_srb_36264ec9</id>
+      <id>dem_egm96_srb_81296d87</id>
       <datasource>./data/dem_mosaic_serbia_egm96.tif</datasource>
       <layername>CopDEM, recalculated to EGM96</layername>
       <provider encoding="UTF-8">gdal</provider>
@@ -298,7 +299,7 @@
       </pipe>
     </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>dem_mosaic_srb_a4e80001</id>
+      <id>dem_mosaic_srb_12f3d45a</id>
       <datasource>./data/dem_mosaic_serbia.vrt</datasource>
       <layername>CopDEM, EGM2008</layername>
       <provider encoding="UTF-8">gdal</provider>
@@ -332,7 +333,28 @@
       </pipe>
     </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>esri_ortho_srb_bcd61183</id>
+      <id>esri_places_srb_92507b7f</id>
+      <datasource>crs=EPSG:3857&amp;format&amp;type=xyz&amp;url=https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D&amp;zmax=19&amp;zmin=0</datasource>
+      <layername>ESRI Boundaries and Places (overlay)</layername>
+      <provider encoding="UTF-8">wms</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>PROJCRS["WGS 84 / Pseudo-Mercator",BASEGEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4326]],CONVERSION["Popular Visualisation Pseudo-Mercator",METHOD["Popular Visualisation Pseudo Mercator",ID["EPSG",1024]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["False easting",0,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["easting (X)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (Y)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["unknown"],AREA["World between 85.06 S and 85.06 N"],BBOX[-85.06,-180,85.06,180]],ID["EPSG",3857]]</wkt>
+          <proj4>+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs</proj4>
+          <srid>3857</srid>
+          <authid>EPSG:3857</authid>
+          <description>WGS 84 / Pseudo-Mercator</description>
+          <projectionacronym>merc</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>false</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandcolordata" band="1" opacity="1" alphaBand="-1" />
+      </pipe>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>esri_ortho_srb_90cd992e</id>
       <datasource>crs=EPSG:3857&amp;format&amp;type=xyz&amp;url=https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D&amp;zmax=19&amp;zmin=0</datasource>
       <layername>ESRI Satellite (ArcGIS/World_Imagery, background)</layername>
       <provider encoding="UTF-8">wms</provider>
