@@ -9,7 +9,7 @@ only records where Serbia differs.
 Reproduce everything with one command from the repo root:
 
 ```bash
-python pipeline/run_serbia.py            # ingest → dem → vrt → extract → geojson → undulation → report → word → qgis
+python pipeline/run_serbia.py            # ingest → dem → vrt → extract → geojson → undulation → report → tiles → qgis → figure → word
 python pipeline/run_serbia.py extract    # resume from a given step
 ```
 
@@ -144,32 +144,40 @@ Kosovo, outside the obstacle area. At the obstacle points it is −1.13 to
 | Word report | `reports/word/CopDem_Serbia_Obstacle_Analysis.docx` |
 | QGIS project | `copdem_serbia.qgs` (same layer stack as Montenegro's) |
 
-## Word report (`pipeline/word_report_serbia.py`)
+## Word report (`pipeline/word_report_enr54.py`)
 
-The Serbia Word report has its own structure, separate from Montenegro's
-shared builder. It covers the **single-cell comparison only** (no 5×5
-window). It is a **dry comparison of two datasets, each with its own stated
+The Serbia and Montenegro Word reports share one template,
+`word_report_enr54.py`. Each country is a `Country` config (`SERBIA`,
+`MONTENEGRO`) holding its farm names, document history, AIP section, a few
+sentences of site description and chart options. Every number in the text
+is computed from the data. The pipeline steps are shared the same way, in
+`run_enr54.py`; `run_serbia.py` and `run_montenegro.py` are thin wrappers.
+The report covers the **single-cell comparison only** (no 5×5 window). It is a **dry comparison of two datasets, each with its own stated
 uncertainty**: neither is treated as the truth, and the report does not
 validate either one or attribute discrepancies to either one. (The
 "Outliers investigated" notes above are working notes and are deliberately
 not carried into the report.) Structure:
 
 - a document history table (no header row; `DOC_HISTORY` in the builder);
-- 1 Scope: what is compared, a stated-uncertainties table (CopDEM spec and
-  per-tile LE90 vs. the ICAO Area 1 requirement, plus AIP rounding and
-  coordinate resolution), and caveats on interpreting the discrepancies;
+- 1 Scope: what is compared, a table of each dataset's stated uncertainties
+  (CopDEM spec and per-tile LE90; the ICAO Area 1 requirement, AIP rounding
+  and coordinate resolution), and caveats on interpreting the discrepancies;
 - 2 Method, 3 Results. Figure 1 is the QGIS map, see below. Figures 3 and 4
   are dot plots with one dot per obstacle and the mean as a tick. Figure 3
   has a ±LE90 band for wind turbines only, and its axis is clipped at
   +25 m, with LY_OBST_0017 shown as an off-scale arrowhead. Figure and
   table numbers are Word SEQ fields;
-- 4 Analysis (factual numbers only) and Summary;
+- 4 Analysis (factual numbers only) and Summary. The Analysis does not set
+  the discrepancies against either dataset's stated accuracy (a paragraph
+  doing that was removed by hand on 2026-12-02 and then from the template);
+  the uncertainties are listed side by side in Scope only. Captions sit
+  directly under their tables (no spacer paragraph), as in that hand edit;
 - Annex A (CopDEM main features), Annex B (input data and the 1° tiles
   used), Annex C (processing steps).
 
 **Figure 1** is rendered headless from `copdem_serbia.qgs` by
 `pipeline/render_qgis_figure.py`. The renderer must run under QGIS's
-Python: the `figure` step of `run_serbia.py` calls
+Python: the `figure` step of `run_enr54.py` calls
 `C:\OSGeo4W\bin\python-qgis.bat`, and the `QGIS_PYTHON` environment
 variable overrides that path. The figure shows ESRI World Imagery, the
 ESRI World Boundaries and Places overlay, and the obstacle points. The
@@ -191,11 +199,12 @@ script records:
 The XML and KML LE90 values are checked against each other. Serbia's 8
 tiles have LE90 1.69–1.93 m, and acquisitions run 2011–2014.
 
-**New per-obstacle fields** (Serbia CSV/GeoJSON):
+**New per-obstacle fields** (Serbia and Montenegro CSV/GeoJSON, set in the
+shared `obstacles_montenegro._parse_chunk`):
 
 - `survey_report_available`: False where the AIP remarks column carries
   "*" ("Tehnički izveštaj o merenju ne postoji / Survey report not AVBL"),
-  12 obstacles.
+  12 obstacles in Serbia, none in Montenegro.
 - `coord_resolution_arcsec`: 0.1 or 1.0, the precision the coordinates
   were published at.
 
@@ -206,10 +215,9 @@ time. Their defaults still produce Montenegro's outputs:
 
 - `analyze_obstacles_diff_montenegro.build_report(country=…, diff_csv=…, scope_note_html=…, …)`:
   verified to regenerate the Montenegro HTML **byte-identical**.
-- `export_word_reports.build_enr54_obstacle_report(...)`, the shared body of
-  the Montenegro and Serbia Word reports. Verified: the Montenegro .docx text
-  is identical to the committed version.
+- `word_report_enr54.build(country)`, the shared Word report (see above).
+  It replaced the earlier `export_word_reports.build_enr54_obstacle_report`.
 - `build_qgis_project_montenegro.build_project(country=…, code=…, paths…)`.
-  Running it **with defaults still overwrites the live-edited
-  `copdem_montenegro.qgs`**, the same caveat as before.
+  Running it with defaults (or `run_montenegro.py qgis`) **overwrites
+  `copdem_montenegro.qgs`**. Commit or copy QGIS edits first.
 - `build_egm96_undulation_raster.build(vrt, undulation_tif, egm96_tif)`.

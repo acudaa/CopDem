@@ -203,6 +203,39 @@ background:
 
 No LiDAR layer (see "No local ground-truth DEM" above).
 
+## Pipeline and Word report (since 2026-12-02)
+
+Montenegro now runs end to end with `python pipeline/run_montenegro.py`
+(from a step: `python pipeline/run_montenegro.py extract`). The steps are
+the same as Serbia's, from `pipeline/run_enr54.py`.
+
+The Word report `reports/word/CopDem_Montenegro_Obstacle_Analysis.docx` uses
+the **same template as Serbia's** (`pipeline/word_report_enr54.py`, config
+`MONTENEGRO`). It is a dry comparison of two datasets with their stated
+uncertainties, covering the single-cell comparison only. It has a document
+history, Scope (with uncertainties and caveats), Method, Results (QGIS map,
+histogram, dot plots by type and by wind farm), Analysis and Summary, and
+Annexes A–C. See [serbia.md](serbia.md#word-report-pipelineword_report_enr54py)
+for the structure.
+
+Montenegro-specific settings:
+
+- **wind farms:** Krnovo (Nikšić, 26) and Možura (Ulcinj, 23);
+- **largest-discrepancy table threshold:** 10 m. A 5 m threshold would
+  list most of Krnovo;
+- **no axis clipping** in Figure 3.
+
+All 51 obstacles have a survey report. 49 have coordinates published to
+1″ and 2 to 0.1″. The CopDEM reading comes from 3 tiles (N41E019,
+N42E018, N42E019), with stated LE90 1.66–1.98 m.
+
+The `qgis` step **regenerates `copdem_montenegro.qgs`**. On 2026-12-02 this
+replaced the version that had been edited live in QGIS. That version's
+edits were essentially the project CRS set to EPSG:3857, which the
+generator now does itself; the old file is in git history (commit 1476a69).
+The project now has the same layers as Serbia's, including the ESRI
+Boundaries and Places overlay, and its labels have no 5×5 values.
+
 ## Parked: Romania
 
 Romania was the original next-country target before Montenegro. Its

@@ -163,6 +163,15 @@ def _parse_chunk(designation, chunk, type_words_sr=None):
         "height_agl_m": height_agl_m,
         "lit": lit,
         "obst_lgt_type_colour": obst_lgt_type_colour,
+        # Remarks column "*" = "Tehnicki izvestaj o merenju ne postoji /
+        # Survey report not AVBL" (footnote on each page). A bare "*" line is
+        # the per-row marker; the footnote itself starts "* T..." and can land
+        # inside the last chunk of a page, so it must not count.
+        "survey_report_available": not any(line.strip() == "*" for line in chunk.splitlines()),
+        # Published coordinate resolution: "444146.1N" = 0.1 arcsec,
+        # "450930N" = 1 arcsec (~31 m N-S, ~22 m E-W) - about one CopDEM
+        # pixel, so relevant to horizontal sampling uncertainty.
+        "coord_resolution_arcsec": 0.1 if "." in lat_m.group(1) else 1.0,
     }, None
 
 

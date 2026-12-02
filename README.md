@@ -24,8 +24,10 @@ what a column in the output data means.
     it before `rasterio` in any script that needs it
 - **Montenegro and Serbia** — both sourced from the joint SMATSA VFR AIP
   ENR 5.4 PDF. See [docs/montenegro.md](docs/montenegro.md) and
-  [docs/serbia.md](docs/serbia.md). Serbia runs end to end with
-  `python pipeline/run_serbia.py`. QGIS projects: `copdem_montenegro.qgs`,
+  [docs/serbia.md](docs/serbia.md). Each runs end to end with
+  `python pipeline/run_serbia.py` / `python pipeline/run_montenegro.py`
+  (shared steps in `run_enr54.py`, shared Word report template in
+  `word_report_enr54.py`). QGIS projects: `copdem_montenegro.qgs`,
   `copdem_serbia.qgs`.
 - **`copdem_austria.qgs`** (+ `copdem_austria_attachments.zip`) — the QGIS
   project. **Now edited live in QGIS, not regenerated from

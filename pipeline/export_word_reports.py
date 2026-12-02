@@ -31,7 +31,6 @@ from docx.shared import Cm, Inches, Pt, RGBColor
 sys.path.insert(0, str(Path(__file__).parent))
 import analyze_obstacles_diff as obs_mod
 import analyze_lidar_raster_diff as raster_mod
-import analyze_obstacles_diff_montenegro as obs_mne_mod
 
 ROOT_DIR = Path(__file__).parent.parent
 OUTPUT_DIR = ROOT_DIR / "reports" / "word"
@@ -365,159 +364,18 @@ def build_raster_report():
 
 
 # ---------------------------------------------------------------------------
-# Report 3: Montenegro obstacle-based analysis (mirrors
-# obstacles_dem_diff_analysis_montenegro.html) — CopDEM only, no LiDAR
-# section, and a scope note up front (see analyze_obstacles_diff_montenegro.py)
+# Reports 3 and 4: Montenegro / Serbia (SMATSA AIP ENR 5.4) - one template,
+# single-cell comparison, see word_report_enr54.py
 # ---------------------------------------------------------------------------
 
-def _montenegro_intro(n_total):
-    return (
-        f"{n_total:,} obstacles compared against Copernicus DEM GLO-30 (no local "
-        f"high-resolution ground-truth DEM is available for Montenegro, unlike Austria — "
-        f"see docs/montenegro.md). Generated from obstacles_dem_diff.csv. "
-        f"Field definitions: docs/output_fields.md."
-    )
-
-
-def _montenegro_scope(n_total):
-    return (
-        "Scope, read before comparing to Austria: Montenegro's obstacle list is sourced "
-        "from AIP ENR 5.4 (“Air Navigation Obstacles”), which by its own stated scope "
-        "covers only permanent obstacles ≥328 FT (100 M) AGL — not a full national "
-        f"obstacle inventory like Austria's dataset. That's why n={n_total} here vs. ~1,932 "
-        "for Austria: a real difference in what's measured, not a smaller country having "
-        "proportionally fewer obstacles recorded. All obstacles here are either antennas or "
-        "wind turbines — no towers, buildings, chimneys, cranes, etc., unlike Austria's "
-        "broader mix. Vertical datum: EGM96 (SMATSA's own stated practical reference for "
-        "sub-1m-accuracy conversions in AIP GEN 2.1 — Montenegro's true national datum, "
-        "Trieste height/EPSG:5195, turned out to have no working PROJ transformation grid; "
-        "see docs/montenegro.md for the full story)."
-    )
-
-
 def build_montenegro_obstacle_report():
-    return build_enr54_obstacle_report(
-        "Montenegro", obs_mne_mod.DIFF_CSV, _montenegro_intro, _montenegro_scope,
-        "CopDem_Montenegro_Obstacle_Analysis.docx", chart_prefix="mne",
-        docs_page="montenegro.md")
+    import word_report_enr54 as wr
+    return wr.build(wr.MONTENEGRO)
 
 
 def build_serbia_obstacle_report():
-    # Serbia's Word report has its own structure (single-cell only, CopDEM
-    # features, critical analysis, annexes) - see word_report_serbia.py.
-    import word_report_serbia
-    return word_report_serbia.build()
-
-
-def build_enr54_obstacle_report(country, diff_csv, intro_fn, scope_fn, out_name,
-                                chart_prefix, docs_page, n_bins=16, output_dir=None,
-                                bin_width=None, dist_heading=None, hist_xlabel=None):
-    """Shared body for the SMATSA ENR 5.4-sourced countries (Montenegro,
-    Serbia): CopDEM only, scope note up front. intro_fn/scope_fn take n_total
-    and return the country-specific paragraphs."""
-    rows = obs_mne_mod.load_rows(diff_csv)
-    doc = Document()
-
-    add_title(doc, f"DEM vs. Obstacle Base — Analysis ({country})")
-    overall = {}
-    for field_key in obs_mne_mod.FIELDS:
-        values = obs_mne_mod.values_for(rows, field_key)
-        overall[field_key] = obs_mne_mod.compute_stats(values)
-
-    n_total = len(rows)
-    add_intro(doc, intro_fn(n_total))
-
-    scope_p = doc.add_paragraph(scope_fn(n_total))
-    for run in scope_p.runs:
-        run.font.size = Pt(9)
-        run.font.italic = True
-
-    doc.add_heading("How the discrepancy is calculated", level=1)
-    doc.add_paragraph(
-        "discrepancy = CopDEM reading − obstacle base elevation, always in that order, always in "
-        "metres, always on the EGM2008 vertical reference (Copernicus DEM's native geoid)."
-    )
-    calc_p = doc.add_paragraph()
-    calc_p.add_run("Positive discrepancy").bold = True
-    calc_p.add_run(
-        " → CopDEM reads higher than the obstacle base. Plausible "
-        "causes: CopDEM (a DSM) partly seeing the obstacle's own structure or nearby "
-        "vegetation rather than bare ground, or a genuine DEM overestimate."
-    )
-    calc_p2 = doc.add_paragraph()
-    calc_p2.add_run("Negative discrepancy").bold = True
-    calc_p2.add_run(
-        " → CopDEM reads lower than the obstacle base. Plausible causes: a genuine DEM "
-        "underestimate, local terrain the DEM smooths over, or occasionally an imprecise "
-        "obstacle coordinate."
-    )
-    doc.add_paragraph(
-        "Two versions of this same subtraction are reported below: single-cell (the CopDEM "
-        "reading at the obstacle's exact position, bilinear-interpolated) and 5×5-window median "
-        "(the median CopDEM reading across a 5×5-cell neighbourhood around the obstacle, ~150×150m "
-        "at CopDEM's native resolution) — same subtraction, same sign convention, different way "
-        "of sampling the DEM. See docs/output_fields.md for the full field reference."
-    )
-
-    doc.add_heading("Overview", level=1)
-    headers = ["Field", "n", "mean", "median", "stdev", "p5", "p95", "min", "max"]
-    overview_rows = []
-    for field_key, meta in obs_mne_mod.FIELDS.items():
-        s = overall[field_key]
-        overview_rows.append([
-            meta["label"], f"{s['n']:,}", fmt(s["mean"]), fmt(s["median"]),
-            fmt(s["stdev"]), fmt(s["p5"]), fmt(s["p95"]), fmt(s["min"]), fmt(s["max"]),
-        ])
-    add_table(doc, headers, overview_rows, col_widths_cm=[4, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5])
-
-    TMP_CHART_DIR.mkdir(parents=True, exist_ok=True)
-    for field_key, meta in obs_mne_mod.FIELDS.items():
-        s = overall[field_key]
-        doc.add_heading(f"{meta['label']} ({meta['unit']})", level=2)
-        doc.add_paragraph(meta["description"])
-
-        headers = ["n", "mean", "median", "stdev", "p5–p95"]
-        add_table(doc, headers, [[
-            f"{s['n']:,}", fmt(s["mean"]), fmt(s["median"]), fmt(s["stdev"]),
-            f"{fmt(s['p5'])} – {fmt(s['p95'])}",
-        ]])
-
-        values = obs_mne_mod.values_for(rows, field_key)
-        bins = obs_mne_mod.histogram(values, n_bins, bin_width)
-        hist_path = TMP_CHART_DIR / f"hist_{chart_prefix}_{field_key}.png"
-        plot_histogram(bins, hist_path, xlabel=hist_xlabel or f"{meta['label']} (m)",
-                       ylabel="obstacles")
-        heading = dist_heading(meta) if dist_heading else "Distribution (whole dataset)"
-        doc.add_paragraph(f"{heading}:").runs[0].font.bold = True
-        add_image(doc, hist_path)
-
-        type_stats = obs_mne_mod.by_type_stats(rows, field_key)
-        doc.add_paragraph("By obstacle type:").runs[0].font.bold = True
-        type_headers = ["Obstacle type", "n", "mean", "median", "stdev", "min", "max"]
-        type_rows = []
-        for ts in type_stats:
-            flag = " †" if ts["n"] < obs_mne_mod.MIN_TYPE_N_FOR_NOTE else ""
-            type_rows.append([
-                ts["type"] + flag, f"{ts['n']:,}", fmt(ts["mean"]), fmt(ts["median"]),
-                fmt(ts["stdev"]), fmt(ts["min"]), fmt(ts["max"]),
-            ])
-        add_table(doc, type_headers, type_rows, col_widths_cm=[3.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5])
-
-        bar_path = TMP_CHART_DIR / f"bar_{chart_prefix}_{field_key}.png"
-        plot_by_type_bar(type_stats, bar_path, obs_mne_mod.MIN_TYPE_N_FOR_NOTE)
-        add_image(doc, bar_path)
-
-    doc.add_heading("Notes", level=1)
-    doc.add_paragraph(
-        f"† obstacle type with n < {obs_mne_mod.MIN_TYPE_N_FOR_NOTE} — too few points for a "
-        f"stable mean. See docs/{docs_page} for sampling method, the vertical-datum decision, "
-        "and known limitations."
-    )
-
-    out_path = (output_dir or OUTPUT_DIR) / out_name
-    doc.save(out_path)
-    print(f"wrote {out_path}")
-    return out_path
+    import word_report_enr54 as wr
+    return wr.build(wr.SERBIA)
 
 
 if __name__ == "__main__":

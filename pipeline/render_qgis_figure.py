@@ -5,7 +5,7 @@ Must run under QGIS's Python, not the project venv, e.g. on Windows:
     C:\\OSGeo4W\\bin\\python-qgis.bat pipeline/render_qgis_figure.py \\
         copdem_serbia.qgs reports/word/_charts/srb_qgis_map.png
 
-run_serbia.py's "figure" step does this (QGIS_PYTHON env var overrides the
+The "figure" step of run_enr54.py (run_serbia.py, run_montenegro.py) does this (QGIS_PYTHON env var overrides the
 launcher path). Draws, bottom to top: ESRI World Imagery, ESRI Boundaries and
 Places overlay, obstacle points (labels off, high-contrast marker). Extent =
 all obstacles + margin, in the project CRS (EPSG:3857).
