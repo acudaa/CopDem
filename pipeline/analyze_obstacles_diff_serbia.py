@@ -19,9 +19,17 @@ ROOT_DIR = Path(__file__).parent.parent
 DIFF_CSV = ROOT_DIR / "data" / "obstacles" / "serbia" / "obstacles_dem_diff.csv"
 OUTPUT_HTML = ROOT_DIR / "reports" / "obstacles_dem_diff_analysis_serbia.html"
 
-# n=183: more points than Montenegro's 51, so a few more bins than its 16
-# still leave meaningful counts per bin.
-N_BINS = 20
+# Fixed 1 m histogram bins (user requirement), aligned to whole metres.
+BIN_WIDTH_M = 1.0
+N_BINS = None  # unused when BIN_WIDTH_M is set
+
+# What every discrepancy field measures, stated in each distribution title
+# so the chart can't be misread as e.g. obstacle height.
+PARAMETER = "CopDEM minus obstacle base"
+
+
+def dist_heading(meta):
+    return f"Distribution of {PARAMETER} ({meta['label'].lower()}, m), whole dataset"
 
 
 def type_mix_text(rows):
@@ -32,25 +40,22 @@ def type_mix_text(rows):
 def scope_note_html(rows):
     n_total = len(rows)
     n_wt = sum(1 for r in rows if r["obstacle_type"] == "Wind turbine")
-    return f"""    <strong>Scope, read before comparing to Austria:</strong> Serbia's obstacle list is
-    sourced from AIP ENR 5.4 ("Air Navigation Obstacles", section "a) Srbija" of the joint
-    Serbia/Montenegro VFR AIP), which by its own stated scope covers only
-    <strong>permanent obstacles &#8805;328 FT (100 M) AGL</strong> &#8212; not a full national
-    obstacle inventory like Austria's dataset. That's why n={n_total} here vs. ~1,932 for Austria.
-    Type mix: {type_mix_text(rows)}. Wind turbines ({n_wt} of {n_total}) dominate, and nearly
-    all of them sit in the flat Vojvodina/Banat lowlands &#8212; so these figures mostly describe
-    CopDEM over flat, open terrain, not Serbia as a whole (no obstacles are listed south of
-    ~43.6&#176;N). No local high-resolution ground-truth DEM (LiDAR) is used for Serbia, so this
-    report compares against Copernicus DEM GLO-30 only. Vertical datum: EGM96, per SMATSA's AIP
-    GEN 2.1 (shared with Montenegro).
+    return f"""    <strong>Scope:</strong> Serbia's obstacle list is sourced from AIP ENR 5.4
+    ("Air Navigation Obstacles", section "a) Srbija" of the VFR AIP Serbia/Montenegro), which by
+    its own stated scope covers only <strong>permanent obstacles &#8805;328 FT (100 M) AGL</strong>
+    &#8212; not a full national obstacle inventory. Type mix: {type_mix_text(rows)}. Wind turbines
+    ({n_wt} of {n_total}) dominate, and nearly all of them sit in the flat Vojvodina/Banat
+    lowlands &#8212; so these figures mostly describe CopDEM over flat, open terrain, not Serbia as
+    a whole (no obstacles are listed south of ~43.6&#176;N). The comparison is against Copernicus
+    DEM GLO-30 only (no local LiDAR ground truth). Vertical datum of the obstacle data: EGM96, per
+    SMATSA's AIP GEN 2.1, converted to EGM2008.
 """
 
 
 def footer_html():
     return f"""    &#8224; obstacle type with n &lt; {base.MIN_TYPE_N_FOR_NOTE} &#8212; too few points for a stable mean.
     See <a href="../docs/serbia.md">docs/serbia.md</a> for the data source, the EGM96
-    vertical-datum decision (same as Montenegro's &#8212; see
-    <a href="../docs/montenegro.md">docs/montenegro.md</a>), and known limitations.
+    vertical-datum decision, and known limitations.
 """
 
 
@@ -59,7 +64,7 @@ def build_report():
     base.build_report(
         country="Serbia", diff_csv=DIFF_CSV, output_html=OUTPUT_HTML,
         scope_note_html=scope_note_html(rows), footer_html=footer_html(),
-        n_bins=N_BINS, generator="pipeline/analyze_obstacles_diff_serbia.py",
+        bin_width=BIN_WIDTH_M, dist_heading=dist_heading, generator="pipeline/analyze_obstacles_diff_serbia.py",
         docs_page="serbia.md",
     )
 

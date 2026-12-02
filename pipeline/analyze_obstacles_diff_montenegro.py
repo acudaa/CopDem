@@ -26,6 +26,7 @@ See docs/output_fields.md / docs/montenegro.md for field meanings.
 """
 import csv
 import html
+import math
 import statistics as st
 from pathlib import Path
 
@@ -82,11 +83,19 @@ def compute_stats(values):
     }
 
 
-def histogram(values, n_bins=16):
+def histogram(values, n_bins=16, bin_width=None):
     # Fewer bins than Austria's 24 - Montenegro's n=51 would leave most of a
     # 24-bin histogram at 0-1 counts per bin, a noisier picture than the
     # data supports.
+    # bin_width (e.g. 1.0 m, used for Serbia): fixed-width bins aligned to
+    # whole multiples of bin_width, overriding n_bins.
     lo, hi = min(values), max(values)
+    if bin_width:
+        lo = math.floor(lo / bin_width) * bin_width
+        hi = math.ceil(hi / bin_width) * bin_width
+        if hi == lo:
+            hi = lo + bin_width
+        n_bins = round((hi - lo) / bin_width)
     if lo == hi:
         lo, hi = lo - 1, hi + 1
     width = (hi - lo) / n_bins
@@ -298,7 +307,8 @@ def _montenegro_footer():
 
 
 def build_report(country="Montenegro", diff_csv=DIFF_CSV, output_html=OUTPUT_HTML,
-                 scope_note_html=None, footer_html=None, n_bins=16,
+                 scope_note_html=None, footer_html=None, n_bins=16, bin_width=None,
+                 dist_heading=None,
                  generator="pipeline/analyze_obstacles_diff_montenegro.py",
                  docs_page="montenegro.md"):
     """Parameterized so analyze_obstacles_diff_serbia.py can reuse the whole
@@ -313,7 +323,7 @@ def build_report(country="Montenegro", diff_csv=DIFF_CSV, output_html=OUTPUT_HTM
     for field_key, meta in FIELDS.items():
         values = values_for(rows, field_key)
         overall[field_key] = compute_stats(values)
-        bins = histogram(values, n_bins)
+        bins = histogram(values, n_bins, bin_width)
         hist_svgs[field_key] = svg_histogram(bins, meta["kind"], meta["label"])
         ts = by_type_stats(rows, field_key)
         type_stats[field_key] = ts
@@ -339,7 +349,7 @@ def build_report(country="Montenegro", diff_csv=DIFF_CSV, output_html=OUTPUT_HTM
             <div class="kpi"><div class="kpi-label">stdev</div><div class="kpi-value">{_fmt(s['stdev'])}</div></div>
             <div class="kpi"><div class="kpi-label">p5&#8211;p95</div><div class="kpi-value">{_fmt(s['p5'])} &#8211; {_fmt(s['p95'])}</div></div>
           </div>
-          <h4>Distribution (whole dataset)</h4>
+          <h4>{html.escape(dist_heading(meta) if dist_heading else 'Distribution (whole dataset)')}</h4>
           {hist_svgs[field_key]}
           <h4>By obstacle type</h4>
           {render_table(type_stats[field_key])}

@@ -417,24 +417,25 @@ def build_serbia_obstacle_report():
 
     def scope(n_total):
         return (
-            "Scope, read before comparing to Austria: Serbia's obstacle list is sourced from "
-            "AIP ENR 5.4 (“Air Navigation Obstacles”, section “a) Srbija” of the joint "
-            "Serbia/Montenegro VFR AIP), which by its own stated scope covers only permanent "
-            "obstacles ≥328 FT (100 M) AGL — not a full national obstacle inventory like "
-            f"Austria's dataset. That's why n={n_total} here vs. ~1,932 for Austria. Type mix: "
-            f"{srb.type_mix_text(rows)}. Wind turbines ({n_wt} of {n_total}) dominate, nearly all "
-            "in the flat Vojvodina/Banat lowlands, so these figures mostly describe CopDEM over "
-            "flat, open terrain (no obstacles are listed south of ~43.6°N). Vertical datum: "
-            "EGM96, per SMATSA's AIP GEN 2.1, shared with Montenegro (see docs/serbia.md)."
+            "Scope: Serbia's obstacle list is sourced from AIP ENR 5.4 (“Air Navigation "
+            "Obstacles”, section “a) Srbija” of the VFR AIP Serbia/Montenegro), which by its own "
+            "stated scope covers only permanent obstacles ≥328 FT (100 M) AGL — not a full "
+            f"national obstacle inventory. Type mix: {srb.type_mix_text(rows)}. Wind turbines "
+            f"({n_wt} of {n_total}) dominate, nearly all in the flat Vojvodina/Banat lowlands, so "
+            "these figures mostly describe CopDEM over flat, open terrain (no obstacles are listed "
+            "south of ~43.6°N). Vertical datum of the obstacle data: EGM96, per SMATSA's AIP "
+            "GEN 2.1, converted to EGM2008."
         )
 
     return build_enr54_obstacle_report(
         "Serbia", srb.DIFF_CSV, intro, scope, "CopDem_Serbia_Obstacle_Analysis.docx",
-        chart_prefix="srb", docs_page="serbia.md", n_bins=srb.N_BINS)
+        chart_prefix="srb", docs_page="serbia.md", bin_width=srb.BIN_WIDTH_M,
+        dist_heading=srb.dist_heading, hist_xlabel=f"{srb.PARAMETER} (m)")
 
 
 def build_enr54_obstacle_report(country, diff_csv, intro_fn, scope_fn, out_name,
-                                chart_prefix, docs_page, n_bins=16, output_dir=None):
+                                chart_prefix, docs_page, n_bins=16, output_dir=None,
+                                bin_width=None, dist_heading=None, hist_xlabel=None):
     """Shared body for the SMATSA ENR 5.4-sourced countries (Montenegro,
     Serbia): CopDEM only, scope note up front. intro_fn/scope_fn take n_total
     and return the country-specific paragraphs."""
@@ -506,10 +507,11 @@ def build_enr54_obstacle_report(country, diff_csv, intro_fn, scope_fn, out_name,
         ]])
 
         values = obs_mne_mod.values_for(rows, field_key)
-        bins = obs_mne_mod.histogram(values, n_bins)
+        bins = obs_mne_mod.histogram(values, n_bins, bin_width)
         hist_path = TMP_CHART_DIR / f"hist_{chart_prefix}_{field_key}.png"
-        plot_histogram(bins, hist_path, xlabel=f"{meta['label']} (m)")
-        doc.add_paragraph("Distribution (whole dataset):").runs[0].font.bold = True
+        plot_histogram(bins, hist_path, xlabel=hist_xlabel or f"{meta['label']} (m)")
+        heading = dist_heading(meta) if dist_heading else "Distribution (whole dataset)"
+        doc.add_paragraph(f"{heading}:").runs[0].font.bold = True
         add_image(doc, hist_path)
 
         type_stats = obs_mne_mod.by_type_stats(rows, field_key)

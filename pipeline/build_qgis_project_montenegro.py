@@ -231,19 +231,28 @@ def build_project(country="Montenegro", code="mne", dem_vrt=DEM_VRT, dem_egm96_t
     project_crs = ET.SubElement(qgis_root, "projectCrs")
     project_crs.append(ET.fromstring(WGS84_SRS_XML))
 
+    # Layer names follow the user's live renames in copdem_austria.qgs /
+    # copdem_montenegro.qgs. The three full-country rasters are OPAQUE and
+    # sit above the ESRI background, so they start unchecked (as the user
+    # set them in both live projects) - otherwise the background orthophoto
+    # is completely hidden on open.
+    names = {
+        diff_id: "CopDEM minus obstacle base",
+        obstacles_id: "Obstacles (simple points)",
+        undulation_id: "EGM96 vs EGM2008 undulation correction (m)",
+        dem_egm96_id: "CopDEM, recalculated to EGM96",
+        dem_id: "CopDEM, EGM2008",
+        ortho_id: "ESRI Satellite (ArcGIS/World_Imagery, background)",
+    }
     layer_tree = ET.SubElement(qgis_root, "layer-tree-group")
-    ET.SubElement(layer_tree, "layer-tree-layer", providerKey="ogr", id=diff_id,
-                  name="DEM vs obstacle base - difference (error_single_m)")
-    ET.SubElement(layer_tree, "layer-tree-layer", providerKey="ogr", id=obstacles_id,
-                  name="Obstacles (simple points)")
-    ET.SubElement(layer_tree, "layer-tree-layer", providerKey="gdal", id=undulation_id,
-                  name="EGM96 vs EGM2008 undulation correction (m)")
-    ET.SubElement(layer_tree, "layer-tree-layer", providerKey="gdal", id=dem_egm96_id,
-                  name="Copernicus DEM GLO-30, recalculated to EGM96")
-    ET.SubElement(layer_tree, "layer-tree-layer", providerKey="gdal", id=dem_id,
-                  name=f"Copernicus DEM GLO-30 ({country} mosaic, native EGM2008)")
-    ET.SubElement(layer_tree, "layer-tree-layer", providerKey="wms", id=ortho_id,
-                  name="ESRI Satellite (ArcGIS/World_Imagery, background)")
+    for layer_id, provider, checked in [
+        (diff_id, "ogr", True), (obstacles_id, "ogr", True),
+        (undulation_id, "gdal", False), (dem_egm96_id, "gdal", False),
+        (dem_id, "gdal", False), (ortho_id, "wms", True),
+    ]:
+        ET.SubElement(layer_tree, "layer-tree-layer", providerKey=provider, id=layer_id,
+                      name=names[layer_id],
+                      checked="Qt::Checked" if checked else "Qt::Unchecked", expanded="1")
 
     with __import__("rasterio").open(undulation_tif) as src:
         import numpy as np
@@ -251,12 +260,12 @@ def build_project(country="Montenegro", code="mne", dem_vrt=DEM_VRT, dem_egm96_t
         u_vmin, u_vmax = float(np.nanmin(data)), float(np.nanmax(data))
 
     project_layers = ET.SubElement(qgis_root, "projectlayers")
-    project_layers.append(_build_diff_layer(diff_id, diff_geojson, "DEM vs obstacle base - difference (error_single_m)"))
-    project_layers.append(_build_points_layer(obstacles_id, obstacles_geojson, "Obstacles (simple points)"))
+    project_layers.append(_build_diff_layer(diff_id, diff_geojson, names[diff_id]))
+    project_layers.append(_build_points_layer(obstacles_id, obstacles_geojson, names[obstacles_id]))
     project_layers.append(_build_diverging_raster_layer(
-        undulation_id, undulation_tif, "EGM96 vs EGM2008 undulation correction (m)", u_vmin, u_vmax))
-    project_layers.append(_build_dem_layer(dem_egm96_id, dem_egm96_tif, "Copernicus DEM GLO-30, recalculated to EGM96"))
-    project_layers.append(_build_dem_layer(dem_id, dem_vrt, f"Copernicus DEM GLO-30 ({country} mosaic, native EGM2008)"))
+        undulation_id, undulation_tif, names[undulation_id], u_vmin, u_vmax))
+    project_layers.append(_build_dem_layer(dem_egm96_id, dem_egm96_tif, names[dem_egm96_id]))
+    project_layers.append(_build_dem_layer(dem_id, dem_vrt, names[dem_id]))
     project_layers.append(_build_esri_background_layer(ortho_id))
 
     tree = ET.ElementTree(qgis_root)

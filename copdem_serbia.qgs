@@ -15,18 +15,18 @@
     </spatialrefsys>
   </projectCrs>
   <layer-tree-group>
-    <layer-tree-layer providerKey="ogr" id="obstacles_diff_srb_3f66b3fb" name="DEM vs obstacle base - difference (error_single_m)" />
-    <layer-tree-layer providerKey="ogr" id="obstacles_points_srb_ee37813f" name="Obstacles (simple points)" />
-    <layer-tree-layer providerKey="gdal" id="egm96_undulation_srb_87864e2f" name="EGM96 vs EGM2008 undulation correction (m)" />
-    <layer-tree-layer providerKey="gdal" id="dem_egm96_srb_1011a4b3" name="Copernicus DEM GLO-30, recalculated to EGM96" />
-    <layer-tree-layer providerKey="gdal" id="dem_mosaic_srb_48d302bc" name="Copernicus DEM GLO-30 (Serbia mosaic, native EGM2008)" />
-    <layer-tree-layer providerKey="wms" id="esri_ortho_srb_724b93b6" name="ESRI Satellite (ArcGIS/World_Imagery, background)" />
+    <layer-tree-layer providerKey="ogr" id="obstacles_diff_srb_a0f859e4" name="CopDEM minus obstacle base" checked="Qt::Checked" expanded="1" />
+    <layer-tree-layer providerKey="ogr" id="obstacles_points_srb_35a9d14f" name="Obstacles (simple points)" checked="Qt::Checked" expanded="1" />
+    <layer-tree-layer providerKey="gdal" id="egm96_undulation_srb_d31016c8" name="EGM96 vs EGM2008 undulation correction (m)" checked="Qt::Unchecked" expanded="1" />
+    <layer-tree-layer providerKey="gdal" id="dem_egm96_srb_fa6d58d6" name="CopDEM, recalculated to EGM96" checked="Qt::Unchecked" expanded="1" />
+    <layer-tree-layer providerKey="gdal" id="dem_mosaic_srb_7291f186" name="CopDEM, EGM2008" checked="Qt::Unchecked" expanded="1" />
+    <layer-tree-layer providerKey="wms" id="esri_ortho_srb_0928e161" name="ESRI Satellite (ArcGIS/World_Imagery, background)" checked="Qt::Checked" expanded="1" />
   </layer-tree-group>
   <projectlayers>
     <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
-      <id>obstacles_diff_srb_3f66b3fb</id>
+      <id>obstacles_diff_srb_a0f859e4</id>
       <datasource>./data/obstacles/serbia/obstacles_dem_diff.geojson</datasource>
-      <layername>DEM vs obstacle base - difference (error_single_m)</layername>
+      <layername>CopDEM minus obstacle base</layername>
       <provider encoding="UTF-8">ogr</provider>
       <srs>
         <spatialrefsys>
@@ -42,12 +42,12 @@
       </srs>
       <renderer-v3 type="graduatedSymbol" attr="error_single_m" graduatedMethod="GraduatedColor" symbollevels="0" enableorderby="0" forceraster="0">
         <ranges>
-          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (DEM well below base)" render="true" uuid="{686f9e91-cc4d-4eda-9433-afe60d4586d7}" />
-          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{78eb13e1-fc65-4444-ac58-66a337fb9c43}" />
-          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{a92df1ca-992a-43ba-a5bd-669477ff86e8}" />
-          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{bf844b78-042f-4fb1-953b-b2d36ec7c06e}" />
-          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{910edaae-4797-43bf-b2cc-11d4154d3615}" />
-          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (DEM well above base)" render="true" uuid="{35297a00-e5ea-4748-b3d6-39f3e80aa2ae}" />
+          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (DEM well below base)" render="true" uuid="{832e227f-b42c-437c-baa2-caedca542fe1}" />
+          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{35878733-2e31-459d-a687-d7fd62c2825f}" />
+          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{c58edd8c-7cf4-428b-b5fa-41d153697bc8}" />
+          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{771381fe-dc68-4a2f-b9a9-23495a07b09d}" />
+          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{8f2e28c8-542b-43d1-83c9-8f1484f41a92}" />
+          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (DEM well above base)" render="true" uuid="{82bb5452-9a32-4669-b77a-5f57a6480c9e}" />
         </ranges>
         <symbols>
           <symbol type="marker" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
@@ -159,7 +159,7 @@
       </labeling>
     </maplayer>
     <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
-      <id>obstacles_points_srb_ee37813f</id>
+      <id>obstacles_points_srb_35a9d14f</id>
       <datasource>./data/obstacles/serbia/obstacles_simple_points.geojson</datasource>
       <layername>Obstacles (simple points)</layername>
       <provider encoding="UTF-8">ogr</provider>
@@ -205,7 +205,7 @@
       </labeling>
     </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>egm96_undulation_srb_87864e2f</id>
+      <id>egm96_undulation_srb_d31016c8</id>
       <datasource>./data/egm96_egm2008_undulation_serbia.tif</datasource>
       <layername>EGM96 vs EGM2008 undulation correction (m)</layername>
       <provider encoding="UTF-8">gdal</provider>
@@ -237,9 +237,9 @@
       </pipe>
     </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>dem_egm96_srb_1011a4b3</id>
+      <id>dem_egm96_srb_fa6d58d6</id>
       <datasource>./data/dem_mosaic_serbia_egm96.tif</datasource>
-      <layername>Copernicus DEM GLO-30, recalculated to EGM96</layername>
+      <layername>CopDEM, recalculated to EGM96</layername>
       <provider encoding="UTF-8">gdal</provider>
       <srs>
         <spatialrefsys>
@@ -271,9 +271,9 @@
       </pipe>
     </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>dem_mosaic_srb_48d302bc</id>
+      <id>dem_mosaic_srb_7291f186</id>
       <datasource>./data/dem_mosaic_serbia.vrt</datasource>
-      <layername>Copernicus DEM GLO-30 (Serbia mosaic, native EGM2008)</layername>
+      <layername>CopDEM, EGM2008</layername>
       <provider encoding="UTF-8">gdal</provider>
       <srs>
         <spatialrefsys>
@@ -305,7 +305,7 @@
       </pipe>
     </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>esri_ortho_srb_724b93b6</id>
+      <id>esri_ortho_srb_0928e161</id>
       <datasource>crs=EPSG:3857&amp;format&amp;type=xyz&amp;url=https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D&amp;zmax=19&amp;zmin=0</datasource>
       <layername>ESRI Satellite (ArcGIS/World_Imagery, background)</layername>
       <provider encoding="UTF-8">wms</provider>
