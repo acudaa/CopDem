@@ -39,13 +39,13 @@ FIELDS = {
         "label": "Single-cell discrepancy",
         "unit": "m",
         "kind": "diverging",
-        "description": "CopDEM (single-cell, bilinear) minus obstacle base elevation, both on EGM2008. Positive = DEM reads above the true base.",
+        "description": "CopDEM reading (single-cell, bilinear) minus obstacle base elevation, both on EGM2008. Positive = CopDEM reads higher than the obstacle base.",
     },
     "error_5x5_median_m": {
         "label": "5×5-window median discrepancy",
         "unit": "m",
         "kind": "diverging",
-        "description": "5x5-window median CopDEM value minus obstacle base elevation, both on EGM2008. Positive = DEM reads above the true base.",
+        "description": "5x5-window median CopDEM reading minus obstacle base elevation, both on EGM2008. Positive = CopDEM reads higher than the obstacle base.",
     },
 }
 

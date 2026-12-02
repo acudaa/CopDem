@@ -458,27 +458,27 @@ def build_enr54_obstacle_report(country, diff_csv, intro_fn, scope_fn, out_name,
 
     doc.add_heading("How the discrepancy is calculated", level=1)
     doc.add_paragraph(
-        "discrepancy = DEM value − obstacle base elevation, always in that order, always in "
+        "discrepancy = CopDEM reading − obstacle base elevation, always in that order, always in "
         "metres, always on the EGM2008 vertical reference (Copernicus DEM's native geoid)."
     )
     calc_p = doc.add_paragraph()
     calc_p.add_run("Positive discrepancy").bold = True
     calc_p.add_run(
-        " → the DEM reads higher than the true ground at the obstacle's base. Plausible "
+        " → CopDEM reads higher than the obstacle base. Plausible "
         "causes: CopDEM (a DSM) partly seeing the obstacle's own structure or nearby "
         "vegetation rather than bare ground, or a genuine DEM overestimate."
     )
     calc_p2 = doc.add_paragraph()
     calc_p2.add_run("Negative discrepancy").bold = True
     calc_p2.add_run(
-        " → the DEM reads lower than the true ground. Plausible causes: a genuine DEM "
+        " → CopDEM reads lower than the obstacle base. Plausible causes: a genuine DEM "
         "underestimate, local terrain the DEM smooths over, or occasionally an imprecise "
         "obstacle coordinate."
     )
     doc.add_paragraph(
-        "Two versions of this same subtraction are reported below: single-cell (the DEM's "
-        "value at the obstacle's exact position, bilinear-interpolated) and 5×5-window median "
-        "(the median DEM value across a 5×5-cell neighbourhood around the obstacle, ~150×150m "
+        "Two versions of this same subtraction are reported below: single-cell (the CopDEM "
+        "reading at the obstacle's exact position, bilinear-interpolated) and 5×5-window median "
+        "(the median CopDEM reading across a 5×5-cell neighbourhood around the obstacle, ~150×150m "
         "at CopDEM's native resolution) — same subtraction, same sign convention, different way "
         "of sampling the DEM. See docs/output_fields.md for the full field reference."
     )

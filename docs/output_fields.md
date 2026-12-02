@@ -18,22 +18,21 @@ licensing note); regenerate them locally by running the two scripts.
 
 ## The core question this pipeline answers, in one sentence
 
-**How far off is the Copernicus DEM's elevation from the true ground
-elevation at the obstacle's base, at that same location?** Every `error_*`
+**How far does the Copernicus DEM reading differ from the published
+obstacle base elevation, at that same location?** Every `error_*`
 field below is a version of that same subtraction, on a common vertical
 reference (EGM2008), just sampled from the DEM in a different way (a single
 pixel vs. a small neighborhood).
 
 ## Sign convention — read this before interpreting any error field
 
-**`error = DEM value − obstacle base elevation`**, always in that order,
+**`error = CopDEM reading − obstacle base elevation`**, always in that order,
 always in metres, always on the EGM2008 vertical reference.
 
-- **Positive error** → the DEM reads *higher* than the true ground at the
-  obstacle's base. Plausible causes: the DSM is partly seeing the obstacle
+- **Positive error** → CopDEM reads *higher* than the obstacle base. Plausible causes: the DSM is partly seeing the obstacle
   itself (or nearby vegetation/structures) rather than bare ground, or a
   genuine DEM overestimate.
-- **Negative error** → the DEM reads *lower* than the true ground. Plausible
+- **Negative error** → CopDEM reads *lower* than the obstacle base. Plausible
   causes: genuine DEM underestimate, local terrain the DEM smooths over
   (e.g. a small rise), or occasionally a wrong/imprecise obstacle
   coordinate placing the sample off the real base point.
@@ -120,4 +119,4 @@ Row for `LO_ODS_000001 - Sonnenberg` (an antenna mast):
 - `elev_top_amsl_m` = 536 m, `height_agl_m` = 55 m → `elev_base_amsl_m` = 481 m (base = top − AGL)
 - `elev_base_egm2008_m` ≈ 480.93 m (tiny shift from the EVRF2000 Austria → EGM2008 conversion)
 - `dem_single_egm2008_m` ≈ 488.06 m
-- `error_single_m` ≈ 488.06 − 480.93 = **+7.1 m** → the DEM reads about 7 m *above* the true base elevation at this exact pixel, plausible given a 55 m mast could be partly visible to the DSM at its base pixel.
+- `error_single_m` ≈ 488.06 − 480.93 = **+7.1 m** → CopDEM reads about 7 m *higher* than the obstacle base at this exact pixel, plausible given a 55 m mast could be partly visible to the DSM at its base pixel.
