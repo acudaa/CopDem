@@ -59,7 +59,7 @@ def _style_axes(ax):
     ax.set_axisbelow(True)
 
 
-def plot_histogram(bins, out_path, xlabel="m", core_lo=None, core_hi=None,
+def plot_histogram(bins, out_path, xlabel="m", ylabel="cells", core_lo=None, core_hi=None,
                     core_start_idx=None, core_end_idx=None):
     """bins: list of (lo, hi, count).
 
@@ -124,7 +124,7 @@ def plot_histogram(bins, out_path, xlabel="m", core_lo=None, core_hi=None,
 
     _style_axes(ax)
     ax.set_xlabel(xlabel, fontsize=9, color="#52514e")
-    ax.set_ylabel("cells", fontsize=9, color="#52514e")
+    ax.set_ylabel(ylabel, fontsize=9, color="#52514e")
     fig.tight_layout()
     fig.savefig(out_path, facecolor="white")
     plt.close(fig)
@@ -271,7 +271,7 @@ def build_obstacle_report():
         values = obs_mod.values_for(rows, field_key)
         bins = obs_mod.histogram(values)
         hist_path = TMP_CHART_DIR / f"hist_{field_key}.png"
-        plot_histogram(bins, hist_path, xlabel=f"{meta['label']} (m)")
+        plot_histogram(bins, hist_path, xlabel=f"{meta['label']} (m)", ylabel="obstacles")
         doc.add_paragraph("Distribution (whole dataset):").runs[0].font.bold = True
         add_image(doc, hist_path)
 
@@ -509,7 +509,8 @@ def build_enr54_obstacle_report(country, diff_csv, intro_fn, scope_fn, out_name,
         values = obs_mne_mod.values_for(rows, field_key)
         bins = obs_mne_mod.histogram(values, n_bins, bin_width)
         hist_path = TMP_CHART_DIR / f"hist_{chart_prefix}_{field_key}.png"
-        plot_histogram(bins, hist_path, xlabel=hist_xlabel or f"{meta['label']} (m)")
+        plot_histogram(bins, hist_path, xlabel=hist_xlabel or f"{meta['label']} (m)",
+                       ylabel="obstacles")
         heading = dist_heading(meta) if dist_heading else "Distribution (whole dataset)"
         doc.add_paragraph(f"{heading}:").runs[0].font.bold = True
         add_image(doc, hist_path)
