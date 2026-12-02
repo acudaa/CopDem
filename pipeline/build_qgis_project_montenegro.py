@@ -228,8 +228,43 @@ def build_project(country="Montenegro", code="mne", dem_vrt=DEM_VRT, dem_egm96_t
     ET.SubElement(qgis_root, "title").text = title
     ET.SubElement(qgis_root, "homePath", path="")
 
+    # Project CRS = EPSG:3857, the ESRI basemap's native CRS (as the user set
+    # it in the live Austria/Montenegro projects). Vector/raster data stay in
+    # EPSG:4326 and are reprojected on the fly.
+    #
+    # BUG FIXED HERE: QGIS only honours <projectCrs> when the project property
+    # SpatialRefSys/ProjectionsEnabled = 1. Without it the project opens with
+    # NO CRS, on-the-fly reprojection is off, and degree-based data and the
+    # metre-based basemap are drawn in raw coordinates - i.e. "misaligned"
+    # (verified by headless render with PyQGIS: project CRS came back empty).
     project_crs = ET.SubElement(qgis_root, "projectCrs")
-    project_crs.append(ET.fromstring(WGS84_SRS_XML))
+    project_crs.append(ET.fromstring(WEBMERCATOR_SRS_XML))
+    props = ET.SubElement(qgis_root, "properties")
+    srs_props = ET.SubElement(props, "SpatialRefSys")
+    ET.SubElement(srs_props, "ProjectionsEnabled", type="int").text = "1"
+
+    # Open zoomed to the obstacles (+ margin), in EPSG:3857 metres.
+    import json
+    with open(obstacles_geojson, encoding="utf-8") as f:
+        coords = [ft["geometry"]["coordinates"] for ft in json.load(f)["features"]]
+    lons = [c[0] for c in coords]; lats = [c[1] for c in coords]
+    margin = 0.15
+
+    def _merc(lon, lat):
+        import math
+        r = 6378137.0
+        return r * math.radians(lon), r * math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
+
+    x0, y0 = _merc(min(lons) - margin, min(lats) - margin)
+    x1, y1 = _merc(max(lons) + margin, max(lats) + margin)
+    canvas = ET.SubElement(qgis_root, "mapcanvas", name="theMapCanvas", annotationsVisible="1")
+    ET.SubElement(canvas, "units").text = "meters"
+    ext = ET.SubElement(canvas, "extent")
+    for tag, val in (("xmin", x0), ("ymin", y0), ("xmax", x1), ("ymax", y1)):
+        ET.SubElement(ext, tag).text = f"{val:.3f}"
+    ET.SubElement(canvas, "rotation").text = "0"
+    dest = ET.SubElement(canvas, "destinationsrs")
+    dest.append(ET.fromstring(WEBMERCATOR_SRS_XML))
 
     # Layer names follow the user's live renames in copdem_austria.qgs /
     # copdem_montenegro.qgs. The three full-country rasters are OPAQUE and

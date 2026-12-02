@@ -333,6 +333,11 @@ def build_project():
 
     project_crs = ET.SubElement(qgis_root, "projectCrs")
     project_crs.append(ET.fromstring(WGS84_SRS_XML))
+    # QGIS ignores <projectCrs> unless SpatialRefSys/ProjectionsEnabled = 1;
+    # without it the project opens with no CRS and layers in different CRSs
+    # are misaligned (see build_qgis_project_montenegro.py).
+    props = ET.SubElement(qgis_root, "properties")
+    ET.SubElement(ET.SubElement(props, "SpatialRefSys"), "ProjectionsEnabled", type="int").text = "1"
 
     layer_tree = ET.SubElement(qgis_root, "layer-tree-group")
     # Bug fixed here: QGIS's layer-tree XML lists layers top-to-bottom as
