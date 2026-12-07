@@ -2,7 +2,8 @@
 
 Case study: `cs-av-dem-egm96-egm2008-geoid-mismatch`.
 Generated 2026-12-07 by `pipeline/analyze_egm96_egm2008_by_country.py` (table, CSV) and
-`pipeline/plot_egm96_egm2008_europe_map.py` (maps).
+`pipeline/plot_egm96_egm2008_europe_map.py` (maps). Regional maps and profiles come from
+`pipeline/plot_geoid_mismatch_regions.py`.
 
 ## Sign convention (state this explicitly in the article)
 
@@ -18,6 +19,55 @@ EGM96, the usual ICAO/AIXM datum for obstacle and aerodrome data. If an EGM96 ob
 CopDEM terrain height without conversion, the obstacle looks taller above terrain than it is by ΔN.
 (The project's earlier rasters, `data/egm96_egm2008_undulation_*.tif`, store the *height correction*
 H08 − H96 = −ΔN; this is why their sign is opposite.)
+
+## What "+" and "−" mean when Copernicus DEM is used without geoid conversion
+
+**Scenario.** An aviation user works in an EGM96 system:
+- AIP/eTOD obstacle and aerodrome elevations follow the ICAO/AIXM convention.
+- Avionics convert GNSS altitude to MSL with EGM96.
+
+The user loads Copernicus DEM heights, which are referenced to EGM2008, **and does not convert them**.
+
+> **True terrain height in your EGM96 system = Copernicus DEM value + ΔN**
+
+| ΔN sign | What raw Copernicus DEM shows you | Terrain clearance you compute (aircraft or obstacle top minus terrain) | Obstacle height above ground (AIP obstacle elevation − CopDEM) | Safety direction |
+|---|---|---|---|---|
+| **+ (plus)**, red in all figures | Terrain **ΔN metres too LOW** | **Too large** by ΔN | Too large by ΔN (obstacle looks taller than it is) | **Non-conservative** for terrain clearance. You have less margin than you think. |
+| **− (minus)**, blue in all figures | Terrain **\|ΔN\| metres too HIGH** | Too small by \|ΔN\| | Too small by \|ΔN\| (obstacle looks shorter) | Conservative for terrain clearance. Non-conservative where obstacles are screened by height above ground: one near a threshold can drop out. |
+
+Worked examples. Heights are Copernicus DEM sampled at the coordinates given. They are not published aerodrome
+elevations.
+
+| Location | Copernicus DEM (EGM2008) | ΔN | Same terrain on EGM96 | Meaning for the raw-DEM user |
+|---|--:|--:|--:|---|
+| Colombia ΔN maximum, Cordillera Central, 3.74°N 75.88°W | 3 661.1 m | **+7.70 m** | 3 668.8 m | Terrain shown 7.7 m too low; clearance overstated by 7.7 m |
+| SKBO Bogotá El Dorado (ARP) | 2 546.2 m | +0.84 m | 2 547.1 m | Terrain shown 0.8 m too low |
+| Profile A, Eastern Cordillera east of Bogotá | — | up to +2.91 m | — | Terrain shown up to 2.9 m too low |
+| Profile A, Cauca and Magdalena valleys | — | down to −2.53 m | — | Terrain shown up to 2.5 m too high (conservative) |
+| SKIB Ibagué (ARP) | 915.4 m | −0.44 m | 915.0 m | Terrain shown 0.4 m too high |
+| Montenegro ΔN maximum, Orjen, 42.58°N 18.54°E | 1 453.2 m | **+1.75 m** | 1 454.9 m | Terrain shown 1.75 m too low |
+| LYTV Tivat (ARP) | 5.0 m | +1.20 m | 6.2 m | Terrain shown 1.2 m too low |
+| LYPG Podgorica (ARP) | 30.3 m | −0.03 m | 30.3 m | Negligible |
+
+**Why nobody notices.** On a terrain profile the two curves (CopDEM as published, and CopDEM + ΔN) cannot be told
+apart. Up to 7.7 m on a 4 000 m mountain is below line width. The error is also smooth: it changes over tens of
+kilometres, so it looks like nothing in a DEM and only shows up as a bias against surveyed points.
+
+**Fix.** Convert before use, H96 = H_CopDEM + ΔN, with the PROJ grids (`EPSG:4326+3855` → `EPSG:4326+5773`;
+see `pipeline/vertical_datum.py`). Alternatively, keep the whole system on EGM2008 and convert the EGM96 data
+instead. The sign must be applied once and in the right direction. Applying it twice, or the wrong way round,
+doubles the error.
+
+Figures (folder `regions/`):
+
+- `bogota_map.png`, `montenegro_map.png` — terrain (hillshade) next to the ΔN map, with profile lines and airports.
+- `bogota_profiles.png`, `montenegro_profiles.png`
+  - Bogotá: profile A runs through SKBO; profile B runs through Colombia's ΔN maximum.
+  - Montenegro: profile A runs through the country's ΔN maximum; profile B follows the Tivat–Podgorica line.
+- `*_profiles.csv` — the profile samples (distance, lon, lat, CopDEM height, ΔN, EGM96 height) for re-plotting.
+
+Copernicus DEM was taken from CDSE through `pipeline/dem_tiles.py`: 90 m for Bogotá, 30 m for Montenegro. The
+kinks in the ΔN curves come from bilinear interpolation of the 15′ EGM96 grid.
 
 ## Key findings
 
