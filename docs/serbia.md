@@ -96,35 +96,35 @@ edge). Discrepancy = CopDEM − obstacle base, on EGM2008, in metres.
 
 | | n | mean | median | stdev | p5 | p95 | min | max |
 |---|---|---|---|---|---|---|---|---|
-| Single-cell | 183 | −0.24 | −0.90 | 4.21 | −2.06 | 3.09 | −5.04 | 47.11 |
+| Single-cell | 183 | −0.24 | −0.97 | 4.11 | −1.91 | 3.20 | −4.43 | 46.16 |
 | 5×5 median | 183 | −0.52 | −0.90 | 3.10 | −2.32 | 1.68 | −4.13 | 37.44 |
-| *Montenegro, single-cell (for reference)* | *51* | *5.28* | *7.21* | *5.43* | | | | |
+| *Montenegro, single-cell (for reference)* | *51* | *4.99* | *6.99* | *5.53* | | | | |
 
-By type (single-cell): **wind turbines** n=164, mean −0.89, σ 0.72 (156 of
-164 within ±2 m); chimneys n=11, mean +2.89; antennas n=5, mean +8.30
-(median −1.21, pulled up by one outlier); towers n=2, mean +3.33; bridge
-pylon n=1, +22.2.
+By type (single-cell): **wind turbines** n=164, mean −0.91, σ 0.71 (158 of
+164 within ±2 m); chimneys n=11, mean +3.04; antennas n=5, mean +8.60
+(median −1.16, pulled up by one outlier); towers n=2, mean +3.40; bridge
+pylon n=1, +21.7.
 
 **Takeaway:** over flat, open terrain (the wind-farm sample), CopDEM matches
 the AIP base elevations to within about a metre, with a small consistent
 negative bias (~−0.9 m). That is much tighter than Montenegro, where the
-wind farms are in rugged karst and coastal terrain (mean +5.3 m). Most of
+wind farms are in rugged karst and coastal terrain (mean +5.0 m). Most of
 that gap is likely terrain, not country. See "Scope" above.
 
 **Outliers investigated:**
 
-- **LY_OBST_0017, Čačak – Ovčar vrh antenna: +47.1 m.** The published
+- **LY_OBST_0017, Čačak – Ovčar vrh antenna: +46.2 m.** The published
   3442 ft top / 377 ft AGL gives a base of 933.6 m. Even the *lowest* CopDEM
   cell in the 5×5 window is 958.5 m, and the summit is ~985 m. CopDEM is
   plausible here. The AIP entry is internally inconsistent (ELEV, HGT, or
   the coordinate). **Treat this as a likely source-data issue, not a CopDEM
   discrepancy.** It is kept in the statistics, like every other point (no
-  silent filtering). Without it, the antenna mean is about −1.4 m.
-- **LY_OBST_0002, Belgrade Ada Bridge pylon: +22.2 m single-cell, +3.9 m
+  silent filtering). Without it, the antenna mean is about −0.8 m.
+- **LY_OBST_0002, Belgrade Ada Bridge pylon: +21.7 m single-cell, +3.9 m
   5×5 median.** The base is at river level (71 m). CopDEM is a surface model
   and sees the bridge deck and structure: the 5×5 *minimum* (68.0 m) matches
   the base. This is a real DSM-vs-bare-ground effect, not an error.
-- The chimneys' positive bias (+2.9 m single-cell, +1.7 m 5×5) fits the same
+- The chimneys' positive bias (+3.0 m single-cell, +1.7 m 5×5) fits the same
   structure-capture effect at industrial sites (power plants, heating
   plants).
 
@@ -248,11 +248,11 @@ aerodrome (side by side) and a dot plot by aerodrome and area, a
 largest-discrepancies table (same threshold as ENR 5.4: 5 m Serbia, 10 m
 Montenegro) and its own Summary. Results at a glance (single-cell):
 
-- **Serbia, n=25:** mean −0.43 m, LE90 5.61 m. LYBE_OB2B_0006 (water
-  tower) is −33.4 m; LYVR Area 2b (churches, antenna) about +5 m.
-- **Montenegro, n=193:** mean −1.03 m, LE90 8.16 m. LYPG Area 2c poles
+- **Serbia, n=25:** mean −0.52 m, LE90 5.36 m. LYBE_OB2B_0006 (water
+  tower) is −33.5 m; LYVR Area 2b (churches, antenna) about +5 m.
+- **Montenegro, n=193:** mean −1.03 m, LE90 7.82 m. LYPG Area 2c poles
   (the line north of the aerodrome, by the aluminium plant) average −8.3 m;
-  LYTV Area 3 (88 fences and the ATC tower) +0.83 m.
+  LYTV Area 3 (88 fences and the ATC tower) +0.90 m.
 
 Pipeline: step `ad210` in `run_enr54.py` (after `tiles`) parses, samples
 CopDEM (`extract_dem.run`, unchanged), writes GeoJSON and the tile metadata

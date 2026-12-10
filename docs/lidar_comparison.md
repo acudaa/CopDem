@@ -103,9 +103,9 @@ datum**:
 
 | Metric | mean | median | stdev |
 |---|---|---|---|
-| `error_single_lidar_m` (LiDAR vs. obstacle base) | −0.20 m | −0.03 m | 6.39 m |
+| `error_single_lidar_m` (LiDAR vs. obstacle base) | −0.27 m | −0.12 m | 6.35 m |
 | `error_5x5_median_lidar_m` (LiDAR vs. obstacle base, window) | −1.08 m | −0.74 m | 6.47 m |
-| `error_single_m` (CopDEM vs. obstacle base, for comparison) | +5.25 m | +4.22 m | 8.77 m |
+| `error_single_m` (CopDEM vs. obstacle base, for comparison) | +5.03 m | +4.23 m | 8.45 m |
 
 LiDAR's mean bias against obstacle base elevation is still close to zero
 (as expected of a survey-grade product — this project's earlier finding
@@ -200,7 +200,7 @@ binning true min-to-max, which would otherwise compress the actual
 distribution into a single spike.
 
 Same order of magnitude as the point-based obstacle comparison
-(`error_single_m` mean +5.25 m), which is a reasonable cross-check even
+(`error_single_m` mean +5.03 m), which is a reasonable cross-check even
 though the two aren't measuring exactly the same thing (whole-country
 terrain vs. specifically at obstacle locations).
 

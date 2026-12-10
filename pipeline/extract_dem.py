@@ -53,7 +53,7 @@ def _sample_point(src, lon, lat):
         return None, None
 
     # Single-cell: bilinear interpolation at the exact sub-pixel position.
-    fractional_row, fractional_col = src.index(lon, lat, op=float)
+    fractional_row, fractional_col = frac_index(src, lon, lat)
     single = _bilinear(src, fractional_row, fractional_col)
 
     # 5x5 window centered on the containing cell.
@@ -69,13 +69,41 @@ def _sample_point(src, lon, lat):
     return single, values
 
 
-def _bilinear(src, frow, fcol):
+def frac_index(src, x, y):
+    """Fractional, corner-based (row, col) of (x, y) in src: integer values
+    are cell corners, e.g. 12.3 is 30 % of the way into row 12.
+
+    Computed from the affine transform directly. src.index(x, y, op=float)
+    is NOT usable for this: in rasterio 1.5 it returns whole cell numbers
+    whatever `op` is. Until 2026-12-10 the pipeline relied on it, so its
+    "bilinear" reading was in fact the value of the cell containing the
+    point (nearest cell)."""
+    col, row = ~src.transform * (x, y)
+    return row, col
+
+
+def _bilinear(src, frow, fcol, masked=False):
+    """Bilinear interpolation at a fractional, corner-based (row, col) from
+    frac_index().
+
+    Each cell's value belongs to its CENTRE (AREA_OR_POINT=Area), so the
+    four neighbouring centres are found at (frow - 0.5, fcol - 0.5).
+
+    Within half a cell of the raster edge there is no centre beyond the
+    point; the weights are clamped to [0, 1] there (nearest edge values),
+    never extrapolated.
+
+    masked=True: return None if any of the four cells is nodata (LiDAR)."""
+    frow, fcol = frow - 0.5, fcol - 0.5
     r0, c0 = int(np.floor(frow)), int(np.floor(fcol))
     r0 = min(max(r0, 0), src.height - 2)
     c0 = min(max(c0, 0), src.width - 2)
-    dr, dc = frow - r0, fcol - c0
+    dr = min(max(frow - r0, 0.0), 1.0)
+    dc = min(max(fcol - c0, 0.0), 1.0)
     window = Window(c0, r0, 2, 2)
-    block = src.read(1, window=window)
+    block = src.read(1, window=window, masked=masked)
+    if masked and block.mask.any():
+        return None
     top = block[0, 0] * (1 - dc) + block[0, 1] * dc
     bottom = block[1, 0] * (1 - dc) + block[1, 1] * dc
     return float(top * (1 - dr) + bottom * dr)

@@ -344,7 +344,8 @@ AUTHOR = "Arnis Kadakovskis"
 SERBIA = Country(
     name="Serbia", code="srb", slug="serbia",
     doc_history=[("2026-11-03", AUTHOR, "first version"), ("2026-12-02", AUTHOR, "update"),
-                 ("2026-12-10", AUTHOR, "aerodrome obstacles (AD 2.10) of LYBE and LYVR added, Section 5")],
+                 ("2026-12-10", AUTHOR, "aerodrome obstacles (AD 2.10) of LYBE and LYVR added, Section 5"),
+                 ("2026-12-10", AUTHOR, "CopDEM reading corrected to bilinear interpolation as stated in Annex C (it was the value of the cell containing the obstacle); all results updated")],
     fig_widths_in={"map": 3.3, "hist": 6.2, "types": 4.25, "farms": 3.55},
     # AIP lists some turbines only by municipality; those are kept as separate
     # groups, not merged by guesswork.
@@ -372,7 +373,8 @@ SERBIA = Country(
 MONTENEGRO = Country(
     name="Montenegro", code="mne", slug="montenegro",
     doc_history=[("2026-08-11", AUTHOR, "first version"), ("2026-12-02", AUTHOR, "update"),
-                 ("2026-12-10", AUTHOR, "aerodrome obstacles (AD 2.10) of LYPG and LYTV added, Section 5")],
+                 ("2026-12-10", AUTHOR, "aerodrome obstacles (AD 2.10) of LYPG and LYTV added, Section 5"),
+                 ("2026-12-10", AUTHOR, "CopDEM reading corrected to bilinear interpolation as stated in Annex C (it was the value of the cell containing the obstacle); all results updated")],
     fig_widths_in={"map": 3.4, "hist": 4.02, "types": 6.2, "farms": 6.2},
     farms=[("Krnovo", "Krnovo (Nikšić)"), ("Možura", "Možura (Ulcinj)")],
     aip_section_label="“b) Crna Gora”",

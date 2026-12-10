@@ -14,6 +14,14 @@ decisions behind those fields, not a field-by-field glossary.
 - **Single-cell**: bilinear interpolation at the obstacle's exact
   coordinate — not nearest-neighbor, so it reflects the true sub-pixel
   position rather than snapping to whichever cell center is closest.
+  Interpolation is between the four surrounding cell *centres*; within half
+  a cell of a chunk edge the nearest edge value is used, never an
+  extrapolation. **Fixed 2026-12-10:** before that, the code used
+  `src.index(x, y, op=float)`, which in rasterio 1.5 returns whole cell
+  numbers, so every "single-cell" value was in fact the containing cell's
+  value (nearest cell). Fractional positions now come from the affine
+  transform (`extract_dem.frac_index`). The LiDAR sampler shares this code.
+  Results below are after the fix.
 - **5×5 window** (5 cells × 5 cells, ~150 m × 150 m, centered on the cell
   containing the point): all 25 raw values are read, then `min`, `median`,
   `mean`, and `std` are all computed and kept — no single statistic is
@@ -59,9 +67,9 @@ change to `obstacles_austria.py`'s field names must be mirrored here.
 
 | Metric | n | mean | median | stdev |
 |---|---|---|---|---|
-| `error_single_m` | 1932 | +5.25 m | +4.22 m | 8.77 m |
+| `error_single_m` | 1932 | +5.03 m | +4.23 m | 8.45 m |
 | `error_5x5_median_m` | 1928 | +1.44 m | +1.22 m | 9.30 m |
-| `capture_signal_m` | 1928 | +3.81 m | +3.21 m | 4.28 m |
+| `capture_signal_m` | 1928 | +3.59 m | +3.11 m | 4.36 m |
 
 These are self-consistent and in a plausible range for Copernicus DEM's
 known accuracy (a few metres), and the pattern matches the design

@@ -32,6 +32,7 @@ import rasterio
 from pyproj import Transformer
 from rasterio.windows import Window
 
+from extract_dem import _bilinear as _bilinear_dem, frac_index
 from vertical_datum import SOURCE_VERTICAL_CRS, to_egm2008
 
 ROOT_DIR = Path(__file__).parent.parent
@@ -44,17 +45,8 @@ _to_lidar_crs = Transformer.from_crs("EPSG:4326", "EPSG:31287", always_xy=True)
 
 
 def _bilinear(src, frow, fcol):
-    r0, c0 = int(np.floor(frow)), int(np.floor(fcol))
-    r0 = min(max(r0, 0), src.height - 2)
-    c0 = min(max(c0, 0), src.width - 2)
-    dr, dc = frow - r0, fcol - c0
-    window = Window(c0, r0, 2, 2)
-    block = src.read(1, window=window, masked=True)
-    if block.mask.any():
-        return None
-    top = block[0, 0] * (1 - dc) + block[0, 1] * dc
-    bottom = block[1, 0] * (1 - dc) + block[1, 1] * dc
-    return float(top * (1 - dr) + bottom * dr)
+    # Same cell-centre interpolation as the CopDEM side (see extract_dem._bilinear).
+    return _bilinear_dem(src, frow, fcol, masked=True)
 
 
 def _sample_point(src, x, y):
@@ -62,7 +54,7 @@ def _sample_point(src, x, y):
     if not (0 <= row < src.height and 0 <= col < src.width):
         return None, None
 
-    frow, fcol = src.index(x, y, op=float)
+    frow, fcol = frac_index(src, x, y)
     single = _bilinear(src, frow, fcol)
     if single is None:
         return None, None
