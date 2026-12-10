@@ -263,7 +263,8 @@ expression and a minimum extent in metres (1500 m here).
 
 QGIS: both projects have a top layer **"Aerodrome obstacles (AD 2.10),
 CopDEM minus base"** (`ad210_dem_diff.geojson`): the ENR 5.4 diff layer's
-six classes, as triangles, labels (ID and discrepancy) defined but off. It
+six classes, as triangles, labelled with ID and discrepancy from 1:10 000
+inwards only (limit set to 1:10 001 because QGIS's limit is exclusive). It
 was added to the existing `.qgs` files with
 `build_qgis_project_montenegro.add_ad210_layer()`, which inserts only that
 layer (verified: no existing line changed); `build_project()` adds it too,

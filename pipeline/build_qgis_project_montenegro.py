@@ -209,13 +209,15 @@ AD210_LAYER_NAME = "Aerodrome obstacles (AD 2.10), CopDEM minus base"
 def _build_ad210_layer(layer_id, ad210_geojson_path):
     """AD 2.10 aerodrome obstacles (obstacles_ad210.py), same classes and
     colours as the ENR 5.4 diff layer but triangles. Labels (ID and
-    discrepancy) are defined but off: ~200 points around two aerodromes
-    would bury each other; tick "Show labels" in QGIS to see them."""
+    discrepancy) show only from 1:10000 inwards: ~200 points around two
+    aerodromes would bury each other at smaller scales."""
     labeling = _build_label_settings(
         "\"id\" || char(10) || 'CopDEM − base: ' || round(\"error_single_m\", 1) || ' m'",
-        with_shadow=True, quad_offset="2", offset_mm="-4")
+        # 10001, not 10000: QGIS's limit is exclusive, so 10000 would hide the
+        # labels at exactly 1:10000 (checked headless: 1:9990 shown, 1:10000 not)
+        with_shadow=True, quad_offset="2", offset_mm="-4", visible_from_scale=10001)
     return _build_diff_layer(layer_id, ad210_geojson_path, AD210_LAYER_NAME, shape="triangle",
-                             labels_on=False, labeling=labeling)
+                             labels_on=True, labeling=labeling)
 
 
 def add_ad210_layer(qgs_path, ad210_geojson, code):

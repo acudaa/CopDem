@@ -42,7 +42,7 @@
     </destinationsrs>
   </mapcanvas>
   <layer-tree-group>
-    <layer-tree-layer providerKey="ogr" id="ad210_diff_srb_e14fc9a0" name="Aerodrome obstacles (AD 2.10), CopDEM minus base" checked="Qt::Checked" expanded="1" />
+    <layer-tree-layer providerKey="ogr" id="ad210_diff_srb_cfa71909" name="Aerodrome obstacles (AD 2.10), CopDEM minus base" checked="Qt::Checked" expanded="1" />
     <layer-tree-layer providerKey="ogr" id="obstacles_diff_srb_84e44be4" name="CopDEM minus obstacle base" checked="Qt::Checked" expanded="1" />
     <layer-tree-layer providerKey="ogr" id="obstacles_points_srb_1e361800" name="Obstacles (simple points)" checked="Qt::Checked" expanded="1" />
     <layer-tree-layer providerKey="gdal" id="egm96_undulation_srb_22f77799" name="EGM96 vs EGM2008 undulation correction (m)" checked="Qt::Unchecked" expanded="1" />
@@ -52,8 +52,8 @@
     <layer-tree-layer providerKey="wms" id="esri_ortho_srb_90cd992e" name="ESRI Satellite (ArcGIS/World_Imagery, background)" checked="Qt::Checked" expanded="1" />
   </layer-tree-group>
   <projectlayers>
-    <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="0">
-      <id>ad210_diff_srb_e14fc9a0</id>
+    <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
+      <id>ad210_diff_srb_cfa71909</id>
       <datasource>./data/obstacles/serbia/ad210_dem_diff.geojson</datasource>
       <layername>Aerodrome obstacles (AD 2.10), CopDEM minus base</layername>
       <provider encoding="UTF-8">ogr</provider>
@@ -71,12 +71,12 @@
       </srs>
       <renderer-v2 type="graduatedSymbol" attr="error_single_m" graduatedMethod="GraduatedColor" symbollevels="0" enableorderby="0" forceraster="0">
         <ranges>
-          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (CopDEM well below obstacle base)" render="true" uuid="{6ebb5e0b-3a6b-4212-bfa1-53d07511cbba}" />
-          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{83301642-3c65-42db-8173-310327380344}" />
-          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{83d612c4-5a33-46e3-8113-b4cc480f3aa5}" />
-          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{c35d5d2a-12c7-4872-a183-aeb6a86b5944}" />
-          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{54ae163a-805a-464e-8e9a-c066e4674ded}" />
-          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (CopDEM well above obstacle base)" render="true" uuid="{49113eda-702c-4667-bfb8-951db5ee10a4}" />
+          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (CopDEM well below obstacle base)" render="true" uuid="{852fa29e-7e59-4cad-8e46-6033e4e7f5af}" />
+          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{a2d7c22e-045e-44df-94c0-0fc78c4b396c}" />
+          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{d22262ad-5756-462e-a9c5-4cba008db797}" />
+          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{9ecb0fe5-e79f-42e6-8773-874e491655b4}" />
+          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{b030d952-6925-419f-b870-5e6aef32176c}" />
+          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (CopDEM well above obstacle base)" render="true" uuid="{a638c310-81e0-402c-89f1-1389dd1abc28}" />
         </ranges>
         <symbols>
           <symbol type="marker" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
@@ -184,6 +184,7 @@
           </text-style>
           <shadow shadowDraw="1" shadowUnder="0" shadowOffsetAngle="135" shadowOffsetDist="1" shadowOffsetGlobal="1" shadowOffsetUnit="MM" shadowRadius="1.5" shadowRadiusUnit="MM" shadowRadiusAlphaOnly="0" shadowOpacity="0.7" shadowColor="0,0,0,255" shadowScale="100" />
           <placement placement="1" quadOffset="2" offsetUnits="MM" xOffset="0" yOffset="-4" distUnits="MM" dist="4" overlapHandling="PreventOverlap" />
+          <rendering scaleVisibility="1" scaleMin="0" scaleMax="10001" />
         </settings>
       </labeling>
     </maplayer>

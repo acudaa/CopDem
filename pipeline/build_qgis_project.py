@@ -184,7 +184,7 @@ def _diff_ranges(breaks_colors):
 
 
 def _build_label_settings(expression, font_size="8", with_shadow=False,
-                           quad_offset="4", offset_mm="0"):
+                           quad_offset="4", offset_mm="0", visible_from_scale=None):
     """Shared PAL labeling builder for both point layers. Buffer (white
     halo behind the text) is always on - both layers requested it, and it's
     the standard way to keep a label legible over a busy/colored background
@@ -202,6 +202,11 @@ def _build_label_settings(expression, font_size="8", with_shadow=False,
     offset_mm than any other labeled layer sharing those coordinates.
     quadOffset values: 1=Above, 2=AboveRight, 7=Below, 8=BelowRight, etc.
     (QGIS's QgsPalLayerSettings::QuadrantPosition enum).
+
+    visible_from_scale: e.g. 10000 = labels only at 1:10000 and closer.
+    QGIS reads <rendering scaleMax> into minimumScale (the most zoomed-out
+    scale shown) and scaleMin into maximumScale - names swapped, checked by
+    loading the XML in PyQGIS (2026-12-10).
     """
     labeling = ET.Element("labeling", type="simple")
     settings = ET.SubElement(labeling, "settings")
@@ -231,6 +236,9 @@ def _build_label_settings(expression, font_size="8", with_shadow=False,
                   offsetUnits="MM", xOffset="0", yOffset=offset_mm,
                   distUnits="MM", dist=offset_mm.lstrip("-") or "0",
                   overlapHandling="PreventOverlap")
+    if visible_from_scale:
+        ET.SubElement(settings, "rendering", scaleVisibility="1", scaleMin="0",
+                      scaleMax=str(visible_from_scale))
     return labeling
 
 
