@@ -97,7 +97,7 @@ def _elevation_ramp_items(vmin, vmax):
     return items
 
 
-def _make_marker_symbol(parent, name, color, size="2.2", outline="#404040"):
+def _make_marker_symbol(parent, name, color, size="2.2", outline="#404040", shape="circle"):
     symbol = ET.SubElement(parent, "symbol", type="marker", name=name, alpha="1",
                             clip_to_extent="1", force_rhr="0")
     # NOTE: "class" and "pass" are Python reserved words, so they can't be
@@ -113,7 +113,7 @@ def _make_marker_symbol(parent, name, color, size="2.2", outline="#404040"):
     # most likely expects.
     props_map = ET.SubElement(layer, "Option", type="Map")
     props = {
-        "name": "circle",
+        "name": shape,
         "color": color,
         "outline_color": outline,
         "outline_style": "solid",
@@ -169,7 +169,7 @@ def _build_points_layer(layer_id, geojson_path, layer_name, color="#606060"):
     srs = ET.SubElement(maplayer, "srs")
     srs.append(ET.fromstring(WGS84_SRS_XML))
 
-    renderer = ET.SubElement(maplayer, "renderer-v3", type="singleSymbol",
+    renderer = ET.SubElement(maplayer, "renderer-v2", type="singleSymbol",
                               symbollevels="0", enableorderby="0", forceraster="0")
     symbols = ET.SubElement(renderer, "symbols")
     _make_marker_symbol(symbols, "0", color)
@@ -288,7 +288,7 @@ def _build_diff_layer(layer_id):
         (5, 15, "5 to 15 m", "#ef8a62"),
         (15, 1e6, "> 15 m (CopDEM well above obstacle base)", "#b2182b"),
     ]
-    renderer = ET.SubElement(maplayer, "renderer-v3", type="graduatedSymbol", attr="error_single_m",
+    renderer = ET.SubElement(maplayer, "renderer-v2", type="graduatedSymbol", attr="error_single_m",
                               graduatedMethod="GraduatedColor", symbollevels="0",
                               enableorderby="0", forceraster="0")
     ranges_el = ET.SubElement(renderer, "ranges")

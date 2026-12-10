@@ -95,10 +95,12 @@ class Pipeline:
 
     def qgis(self):
         import build_qgis_project_montenegro as qb
+        import obstacles_ad210
         qb.build_project(country=self.name, code=self.code, dem_vrt=self.dem_vrt,
                          dem_egm96_tif=self.dem_egm96_tif, undulation_tif=self.undulation_tif,
                          obstacles_geojson=self.points_geojson, diff_geojson=self.diff_geojson,
-                         output_qgs=self.qgs)
+                         output_qgs=self.qgs,
+                         ad210_geojson=obstacles_ad210.paths(self.slug)["diff_geojson"])
 
     def figure(self):
         """Render the QGIS map figure for the Word report (needs QGIS's Python)."""

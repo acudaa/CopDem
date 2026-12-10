@@ -157,7 +157,7 @@ def _build_points_layer(layer_id, geojson_path, layer_name, color="#606060"):
     srs = ET.SubElement(maplayer, "srs")
     srs.append(ET.fromstring(WGS84_SRS_XML))
 
-    renderer = ET.SubElement(maplayer, "renderer-v3", type="singleSymbol",
+    renderer = ET.SubElement(maplayer, "renderer-v2", type="singleSymbol",
                               symbollevels="0", enableorderby="0", forceraster="0")
     symbols = ET.SubElement(renderer, "symbols")
     _make_marker_symbol(symbols, "0", color)
@@ -166,9 +166,10 @@ def _build_points_layer(layer_id, geojson_path, layer_name, color="#606060"):
     return maplayer
 
 
-def _build_diff_layer(layer_id, diff_geojson_path, layer_name):
+def _build_diff_layer(layer_id, diff_geojson_path, layer_name, shape="circle", labels_on=True,
+                      labeling=None):
     maplayer = ET.Element("maplayer", type="vector", hasScaleBasedVisibilityFlag="0",
-                           geometry="Point", labelsEnabled="1")
+                           geometry="Point", labelsEnabled="1" if labels_on else "0")
     ET.SubElement(maplayer, "id").text = layer_id
     ET.SubElement(maplayer, "datasource").text = f"./{diff_geojson_path.relative_to(ROOT_DIR).as_posix()}"
     ET.SubElement(maplayer, "layername").text = layer_name
@@ -187,7 +188,7 @@ def _build_diff_layer(layer_id, diff_geojson_path, layer_name):
         (5, 15, "5 to 15 m", "#ef8a62"),
         (15, 1e6, "> 15 m (CopDEM well above obstacle base)", "#b2182b"),
     ]
-    renderer = ET.SubElement(maplayer, "renderer-v3", type="graduatedSymbol", attr="error_single_m",
+    renderer = ET.SubElement(maplayer, "renderer-v2", type="graduatedSymbol", attr="error_single_m",
                               graduatedMethod="GraduatedColor", symbollevels="0",
                               enableorderby="0", forceraster="0")
     ranges_el = ET.SubElement(renderer, "ranges")
@@ -196,10 +197,49 @@ def _build_diff_layer(layer_id, diff_geojson_path, layer_name):
         symbol_name = str(i)
         ET.SubElement(ranges_el, "range", lower=str(lower), upper=str(upper),
                       symbol=symbol_name, label=label, render="true", uuid=_uuid())
-        _make_marker_symbol(symbols_el, symbol_name, color, size="2.8")
+        _make_marker_symbol(symbols_el, symbol_name, color, size="2.8", shape=shape)
 
-    maplayer.append(_build_diff_labeling())
+    maplayer.append(labeling if labeling is not None else _build_diff_labeling())
     return maplayer
+
+
+AD210_LAYER_NAME = "Aerodrome obstacles (AD 2.10), CopDEM minus base"
+
+
+def _build_ad210_layer(layer_id, ad210_geojson_path):
+    """AD 2.10 aerodrome obstacles (obstacles_ad210.py), same classes and
+    colours as the ENR 5.4 diff layer but triangles. Labels (ID and
+    discrepancy) are defined but off: ~200 points around two aerodromes
+    would bury each other; tick "Show labels" in QGIS to see them."""
+    labeling = _build_label_settings(
+        "\"id\" || char(10) || 'CopDEM − base: ' || round(\"error_single_m\", 1) || ' m'",
+        with_shadow=True, quad_offset="2", offset_mm="-4")
+    return _build_diff_layer(layer_id, ad210_geojson_path, AD210_LAYER_NAME, shape="triangle",
+                             labels_on=False, labeling=labeling)
+
+
+def add_ad210_layer(qgs_path, ad210_geojson, code):
+    """Insert (or replace) the AD 2.10 layer in an EXISTING project, on top of
+    the layer tree, leaving every other element as it is - unlike
+    build_project(), which rewrites the whole file."""
+    tree = ET.parse(qgs_path)
+    root = tree.getroot()
+    group, layers = root.find("layer-tree-group"), root.find("projectlayers")
+    for el in list(group):
+        if el.get("name") == AD210_LAYER_NAME:
+            group.remove(el)
+    for el in list(layers):
+        if el.findtext("layername") == AD210_LAYER_NAME:
+            layers.remove(el)
+    layer_id = f"ad210_diff_{code}_" + uuid4().hex[:8]
+    node = ET.Element("layer-tree-layer", providerKey="ogr", id=layer_id, name=AD210_LAYER_NAME,
+                      checked="Qt::Checked", expanded="1")
+    group.insert(0, node)
+    layers.insert(0, _build_ad210_layer(layer_id, Path(ad210_geojson)))
+    ET.indent(tree, space="  ")
+    tree.write(qgs_path, encoding="UTF-8", xml_declaration=True)
+    ET.parse(qgs_path)
+    print(f"added layer {AD210_LAYER_NAME!r} to {qgs_path}")
 
 
 def _build_esri_background_layer(layer_id, datasource=ESRI_XYZ_DATASOURCE,
@@ -218,10 +258,12 @@ def _build_esri_background_layer(layer_id, datasource=ESRI_XYZ_DATASOURCE,
 
 def build_project(country="Montenegro", code="mne", dem_vrt=DEM_VRT, dem_egm96_tif=DEM_EGM96_TIF,
                   undulation_tif=UNDULATION_TIF, obstacles_geojson=OBSTACLES_GEOJSON,
-                  diff_geojson=DIFF_GEOJSON, output_qgs=OUTPUT_QGS):
+                  diff_geojson=DIFF_GEOJSON, output_qgs=OUTPUT_QGS, ad210_geojson=None):
     """Defaults are Montenegro's. NOTE: copdem_montenegro.qgs is edited live
     in QGIS - running with defaults overwrites those edits. Serbia
-    (run_serbia.py) passes its own paths/output."""
+    (run_serbia.py) passes its own paths/output. With ad210_geojson (and the
+    file present) the AD 2.10 aerodrome-obstacle layer goes on top; to add it
+    to an existing project without rewriting it, use add_ad210_layer()."""
     diff_id = f"obstacles_diff_{code}_" + uuid4().hex[:8]
     obstacles_id = f"obstacles_points_{code}_" + uuid4().hex[:8]
     undulation_id = f"egm96_undulation_{code}_" + uuid4().hex[:8]
@@ -288,6 +330,11 @@ def build_project(country="Montenegro", code="mne", dem_vrt=DEM_VRT, dem_egm96_t
         ortho_id: "ESRI Satellite (ArcGIS/World_Imagery, background)",
     }
     layer_tree = ET.SubElement(qgis_root, "layer-tree-group")
+    ad210_id = None
+    if ad210_geojson is not None and Path(ad210_geojson).exists():
+        ad210_id = f"ad210_diff_{code}_" + uuid4().hex[:8]
+        ET.SubElement(layer_tree, "layer-tree-layer", providerKey="ogr", id=ad210_id,
+                      name=AD210_LAYER_NAME, checked="Qt::Checked", expanded="1")
     for layer_id, provider, checked in [
         (diff_id, "ogr", True), (obstacles_id, "ogr", True),
         (undulation_id, "gdal", False), (dem_egm96_id, "gdal", False),
@@ -303,6 +350,8 @@ def build_project(country="Montenegro", code="mne", dem_vrt=DEM_VRT, dem_egm96_t
         u_vmin, u_vmax = float(np.nanmin(data)), float(np.nanmax(data))
 
     project_layers = ET.SubElement(qgis_root, "projectlayers")
+    if ad210_id:
+        project_layers.append(_build_ad210_layer(ad210_id, Path(ad210_geojson)))
     project_layers.append(_build_diff_layer(diff_id, diff_geojson, names[diff_id]))
     project_layers.append(_build_points_layer(obstacles_id, obstacles_geojson, names[obstacles_id]))
     project_layers.append(_build_diverging_raster_layer(

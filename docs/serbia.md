@@ -259,9 +259,24 @@ CopDEM (`extract_dem.run`, unchanged), writes GeoJSON and the tile metadata
 (`data/copdem_tile_metadata/<country>_ad210_tiles.csv`). The `figure` step
 also renders `reports/word/_charts/<code>_ad210_<ICAO>_map.png`:
 `render_qgis_figure.py` now takes an optional points GeoJSON, a filter
-expression and a minimum extent in metres (1500 m here). The QGIS project
-itself has no AD 2.10 layer; load `data/obstacles/<country>/ad210_dem_diff.geojson`
-by hand to inspect.
+expression and a minimum extent in metres (1500 m here).
+
+QGIS: both projects have a top layer **"Aerodrome obstacles (AD 2.10),
+CopDEM minus base"** (`ad210_dem_diff.geojson`): the ENR 5.4 diff layer's
+six classes, as triangles, labels (ID and discrepancy) defined but off. It
+was added to the existing `.qgs` files with
+`build_qgis_project_montenegro.add_ad210_layer()`, which inserts only that
+layer (verified: no existing line changed); `build_project()` adds it too,
+so a regeneration keeps it.
+
+Bug found on the way (2026-12-10): the generators wrote the vector style as
+`<renderer-v3>`, but QGIS 3 reads `<renderer-v2>` and silently fell back to
+a single plain symbol. So the ENR 5.4 "CopDEM minus obstacle base" layer in
+`copdem_serbia.qgs` / `copdem_montenegro.qgs` has never shown its ±15 m
+classes. Fixed in both generators (`build_qgis_project.py`,
+`build_qgis_project_montenegro.py`) and in the new layer; the existing
+layers in the two `.qgs` files still carry `renderer-v3` until the projects
+are regenerated or patched.
 
 Text of the Word reports: the hand edit of 2026-12-09 only resized figures
 (no text change), so the template keeps its text and carries those widths
