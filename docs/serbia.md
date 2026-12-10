@@ -274,9 +274,9 @@ Bug found on the way (2026-12-10): the generators wrote the vector style as
 a single plain symbol. So the ENR 5.4 "CopDEM minus obstacle base" layer in
 `copdem_serbia.qgs` / `copdem_montenegro.qgs` has never shown its ±15 m
 classes. Fixed in both generators (`build_qgis_project.py`,
-`build_qgis_project_montenegro.py`) and in the new layer; the existing
-layers in the two `.qgs` files still carry `renderer-v3` until the projects
-are regenerated or patched.
+`build_qgis_project_montenegro.py`) and, in both `.qgs` files, by renaming
+the element in place for the two existing vector layers (diff layer now in
+its six classes, obstacle points in the intended grey #606060).
 
 Text of the Word reports: the hand edit of 2026-12-09 only resized figures
 (no text change), so the template keeps its text and carries those widths

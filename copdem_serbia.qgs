@@ -204,7 +204,7 @@
           <geographicflag>true</geographicflag>
         </spatialrefsys>
       </srs>
-      <renderer-v3 type="graduatedSymbol" attr="error_single_m" graduatedMethod="GraduatedColor" symbollevels="0" enableorderby="0" forceraster="0">
+      <renderer-v2 type="graduatedSymbol" attr="error_single_m" graduatedMethod="GraduatedColor" symbollevels="0" enableorderby="0" forceraster="0">
         <ranges>
           <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (CopDEM well below obstacle base)" render="true" uuid="{11eb4c58-8fd5-40e1-96e6-a3e37dff38bf}" />
           <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{f0b29299-3d05-4f1d-9576-7aaf8707a673}" />
@@ -311,7 +311,7 @@
             </layer>
           </symbol>
         </symbols>
-      </renderer-v3>
+      </renderer-v2>
       <labeling type="simple">
         <settings>
           <text-style fieldName="'CopDEM − base: ' || round(&quot;error_single_m&quot;, 1) || ' m'" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="8" fontSizeUnit="Point" textColor="0,0,0,255" textOpacity="1" multilineHeight="1">
@@ -339,7 +339,7 @@
           <geographicflag>true</geographicflag>
         </spatialrefsys>
       </srs>
-      <renderer-v3 type="singleSymbol" symbollevels="0" enableorderby="0" forceraster="0">
+      <renderer-v2 type="singleSymbol" symbollevels="0" enableorderby="0" forceraster="0">
         <symbols>
           <symbol type="marker" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
             <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
@@ -358,7 +358,7 @@
             </layer>
           </symbol>
         </symbols>
-      </renderer-v3>
+      </renderer-v2>
       <labeling type="simple">
         <settings>
           <text-style fieldName="'Type: ' || &quot;obstacle_type&quot; || char(10) || 'AGL: ' || round(&quot;height_agl_m&quot;, 1) || ' m'" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="8" fontSizeUnit="Point" textColor="0,0,0,255" textOpacity="1" multilineHeight="1">
