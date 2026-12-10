@@ -9,16 +9,25 @@ The "figure" step of run_enr54.py (run_serbia.py, run_montenegro.py) does this (
 launcher path). Draws, bottom to top: ESRI World Imagery, ESRI Boundaries and
 Places overlay, obstacle points (labels off, high-contrast marker). Extent =
 all obstacles + margin, in the project CRS (EPSG:3857).
+
+Optional, for the aerodrome (AD 2.10) maps:
+    ... <project> <out.png> <points.geojson> [<filter expression> [<min extent m>]]
+draws the points of that GeoJSON instead of the project's obstacle layer,
+optionally filtered (e.g. "aerodrome" = 'LYPG'), with the extent widened to
+at least <min extent m> so a tight cluster still shows its surroundings.
 """
 import sys
 
 from qgis.core import (QgsApplication, QgsCoordinateReferenceSystem, QgsCoordinateTransform,
                        QgsMapRendererParallelJob, QgsMapSettings, QgsMarkerSymbol, QgsProject,
-                       QgsSingleSymbolRenderer)
+                       QgsSingleSymbolRenderer, QgsVectorLayer)
 from qgis.PyQt.QtCore import QSize
 from qgis.PyQt.QtGui import QColor
 
 PROJECT, OUT = sys.argv[1], sys.argv[2]
+POINTS_GEOJSON = sys.argv[3] if len(sys.argv) > 3 else None
+POINTS_FILTER = sys.argv[4] if len(sys.argv) > 4 else ""
+MIN_EXTENT_M = float(sys.argv[5]) if len(sys.argv) > 5 else 0.0
 # ~1200 px: XYZ tile text (fixed ~11 px) stays legible at page width.
 WIDTH_PX = 1200
 MARGIN_FRAC = 0.05
@@ -34,7 +43,16 @@ if not crs.isValid():
     sys.exit("project has no valid CRS - layers would be misaligned")
 
 by_name = {l.name(): l for l in proj.mapLayers().values()}
-points = by_name["Obstacles (simple points)"]
+if POINTS_GEOJSON:
+    points = QgsVectorLayer(POINTS_GEOJSON, "points", "ogr")
+    if not points.isValid():
+        sys.exit(f"could not read {POINTS_GEOJSON}")
+    if POINTS_FILTER and not points.setSubsetString(POINTS_FILTER):
+        sys.exit(f"bad filter {POINTS_FILTER!r}")
+    if points.featureCount() == 0:
+        sys.exit(f"no points in {POINTS_GEOJSON} for {POINTS_FILTER!r}")
+else:
+    points = by_name["Obstacles (simple points)"]
 places = by_name["ESRI Boundaries and Places (overlay)"]
 imagery = by_name["ESRI Satellite (ArcGIS/World_Imagery, background)"]
 
@@ -48,6 +66,18 @@ ext = xf.transformBoundingBox(points.extent())
 dx, dy = ext.width() * MARGIN_FRAC, ext.height() * MARGIN_FRAC
 ext.setXMinimum(ext.xMinimum() - dx); ext.setXMaximum(ext.xMaximum() + dx)
 ext.setYMinimum(ext.yMinimum() - dy); ext.setYMaximum(ext.yMaximum() + dy)
+if MIN_EXTENT_M:
+    # project CRS is EPSG:3857: metres are stretched by 1/cos(lat)
+    import math
+    lat = QgsCoordinateTransform(crs, QgsCoordinateReferenceSystem("EPSG:4326"), proj) \
+        .transform(ext.center()).y()
+    need = MIN_EXTENT_M / math.cos(math.radians(lat))
+    for lo, hi, size, set_lo, set_hi in (
+            (ext.xMinimum(), ext.xMaximum(), ext.width(), ext.setXMinimum, ext.setXMaximum),
+            (ext.yMinimum(), ext.yMaximum(), ext.height(), ext.setYMinimum, ext.setYMaximum)):
+        if size < need:
+            pad = (need - size) / 2
+            set_lo(lo - pad); set_hi(hi + pad)
 if ext.height() / ext.width() > MAX_ASPECT:
     pad = (ext.height() / MAX_ASPECT - ext.width()) / 2
     ext.setXMinimum(ext.xMinimum() - pad); ext.setXMaximum(ext.xMaximum() + pad)

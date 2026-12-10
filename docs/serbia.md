@@ -9,7 +9,7 @@ only records where Serbia differs.
 Reproduce everything with one command from the repo root:
 
 ```bash
-python pipeline/run_serbia.py            # ingest → dem → vrt → extract → geojson → undulation → report → tiles → qgis → figure → word
+python pipeline/run_serbia.py            # ingest → dem → vrt → extract → geojson → undulation → report → tiles → ad210 → qgis → figure → word
 python pipeline/run_serbia.py extract    # resume from a given step
 ```
 
@@ -207,6 +207,65 @@ shared `obstacles_montenegro._parse_chunk`):
   12 obstacles in Serbia, none in Montenegro.
 - `coord_resolution_arcsec`: 0.1 or 1.0, the precision the coordinates
   were published at.
+
+## Aerodrome obstacles, AD 2.10 (since 2026-12-10)
+
+Both reports have a **Section 5** comparing CopDEM with the obstacles in
+**AD 2.10 "Aerodrome obstacles"** of the SMATSA eAIP (valid from 26 NOV
+2026): LYBE and LYVR for Serbia, LYPG and LYTV for Montenegro. Unlike
+ENR 5.4, the eAIP AD 2 pages are **public HTML**, fetched directly by
+`pipeline/obstacles_ad210.py` and cached in `data/obstacles/<country>/eaip/`.
+(The page titles say "AIP for MONTENEGRO" for every aerodrome, Serbian ones
+included; the report calls the source "SMATSA eAIP".) The eAIP's own GEN 2.1
+§4.2 states EGM96, as the VFR AIP does, so the same EGM96→EGM2008
+conversion is applied.
+
+What is compared: only rows that publish **both ELEV and HGT** (base =
+ELEV − HGT). Rows with HGT "Data not AVBL" go to `ad210_no_hgt.csv` and
+are counted in the report but not compared. Cross-reference rows
+("Area 1 Obstacle (See ENR 5.4 …)", "Area 3 Obstacle (See … Area 3)") are
+not counted again; the ENR 5.4 ones are already in Sections 3–4. The `area`
+field is 2a/2b/2c from the OB2A/OB2B/OB2C ID, or 3 for the Area 3 table; the
+`footnote` field holds the page's own text for the row's `*` marker (at LYBE
+it is "Survey report not AVBL", which sets `survey_report_available`).
+
+| | compared | ELEV only | cross-refs |
+|---|---|---|---|
+| LYBE | 14 (Area 2) | 10 | 8 |
+| LYVR | 11 (Area 2) | 0 | 0 |
+| LYPG | 104 (42 Area 2, 62 Area 3) | 23 | 17 |
+| LYTV | 89 (Area 3; Area 2 has no HGT) | 64 | 5 |
+
+LYPG publishes `LYPG_OB2B_0023` twice, for two different obstacles (an
+antenna without HGT, a building with HGT); the parser reports it and the
+report says so.
+
+The section has a row-count table, a stated-uncertainties table (ICAO
+data-quality requirement Area 2: 3 m vertical / 5 m horizontal; Area 3:
+0.5 m / 0.5 m; published resolution), statistics by aerodrome and area and by
+obstacle type (types with n < 3 pooled as "Other types"), one QGIS map per
+aerodrome (side by side) and a dot plot by aerodrome and area, a
+largest-discrepancies table (same threshold as ENR 5.4: 5 m Serbia, 10 m
+Montenegro) and its own Summary. Results at a glance (single-cell):
+
+- **Serbia, n=25:** mean −0.43 m, LE90 5.61 m. LYBE_OB2B_0006 (water
+  tower) is −33.4 m; LYVR Area 2b (churches, antenna) about +5 m.
+- **Montenegro, n=193:** mean −1.03 m, LE90 8.16 m. LYPG Area 2c poles
+  (the line north of the aerodrome, by the aluminium plant) average −8.3 m;
+  LYTV Area 3 (88 fences and the ATC tower) +0.83 m.
+
+Pipeline: step `ad210` in `run_enr54.py` (after `tiles`) parses, samples
+CopDEM (`extract_dem.run`, unchanged), writes GeoJSON and the tile metadata
+(`data/copdem_tile_metadata/<country>_ad210_tiles.csv`). The `figure` step
+also renders `reports/word/_charts/<code>_ad210_<ICAO>_map.png`:
+`render_qgis_figure.py` now takes an optional points GeoJSON, a filter
+expression and a minimum extent in metres (1500 m here). The QGIS project
+itself has no AD 2.10 layer; load `data/obstacles/<country>/ad210_dem_diff.geojson`
+by hand to inspect.
+
+Text of the Word reports: the hand edit of 2026-12-09 only resized figures
+(no text change), so the template keeps its text and carries those widths
+in `Country.fig_widths_in`.
 
 ## Code reuse (what was parameterized, not copied)
 

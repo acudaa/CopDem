@@ -45,6 +45,7 @@ from docx.shared import Pt, RGBColor
 sys.path.insert(0, str(Path(__file__).parent))
 import copdem_tile_metadata as tiles_mod
 import export_word_reports as w
+import obstacles_ad210 as ad210
 
 ROOT = Path(__file__).parent.parent
 CHART_DIR = w.TMP_CHART_DIR
@@ -306,6 +307,8 @@ class Country:
     big_threshold_m: float = 5.0   # |discrepancy| listed in the largest-discrepancies table
     types_xlim: Optional[tuple] = None   # clip Figure 3 x-axis (far outliers drawn off-scale)
     types_annotate_over_m: Optional[float] = None
+    # figure widths (inches) as set by hand in Word on 2026-12-09
+    fig_widths_in: dict = field(default_factory=dict)
 
     @property
     def diff_csv(self):
@@ -340,7 +343,9 @@ AUTHOR = "Arnis Kadakovskis"
 
 SERBIA = Country(
     name="Serbia", code="srb", slug="serbia",
-    doc_history=[("2026-11-03", AUTHOR, "first version"), ("2026-12-02", AUTHOR, "update")],
+    doc_history=[("2026-11-03", AUTHOR, "first version"), ("2026-12-02", AUTHOR, "update"),
+                 ("2026-12-10", AUTHOR, "aerodrome obstacles (AD 2.10) of LYBE and LYVR added, Section 5")],
+    fig_widths_in={"map": 3.3, "hist": 6.2, "types": 4.25, "farms": 3.55},
     # AIP lists some turbines only by municipality; those are kept as separate
     # groups, not merged by guesswork.
     farms=[
@@ -366,7 +371,9 @@ SERBIA = Country(
 
 MONTENEGRO = Country(
     name="Montenegro", code="mne", slug="montenegro",
-    doc_history=[("2026-08-11", AUTHOR, "first version"), ("2026-12-02", AUTHOR, "update")],
+    doc_history=[("2026-08-11", AUTHOR, "first version"), ("2026-12-02", AUTHOR, "update"),
+                 ("2026-12-10", AUTHOR, "aerodrome obstacles (AD 2.10) of LYPG and LYTV added, Section 5")],
+    fig_widths_in={"map": 3.4, "hist": 4.02, "types": 6.2, "farms": 6.2},
     farms=[("Krnovo", "Krnovo (Nikšić)"), ("Možura", "Možura (Ulcinj)")],
     aip_section_label="“b) Crna Gora”",
     aip_section="“b) Crna Gora” to the end of the table",
@@ -408,6 +415,253 @@ def _table(doc, headers, rows, col_widths_cm=None):
     spacer = doc.paragraphs[-1]._p
     spacer.getparent().remove(spacer)
     return t
+
+
+# ---------------------------------------------------------------------------
+# Section 5: aerodrome obstacles (AIP AD 2.10), see obstacles_ad210.py
+# ---------------------------------------------------------------------------
+
+# ICAO data-quality requirement for obstacle data, 90 % confidence:
+# (vertical m, horizontal m) per obstacle area. Area 1 is in Table 1.
+AREA_REQ = {"2": (3.0, 5.0), "3": (0.5, 0.5)}
+
+
+def ad_names(C, codes=False):
+    return " and ".join(f"{name} ({icao})" for icao, name in ad210.AERODROMES[C.slug])
+
+
+def ad210_load(C):
+    p = ad210.paths(C.slug)
+    rows = ad210.load_csv(p["diff_csv"])
+    if not rows:
+        raise FileNotFoundError(f"{p['diff_csv']} missing - run `python {C.run_script} ad210` first")
+    for r in rows:
+        r["v"] = float(r[FIELD])
+        r["group"] = f"{r['aerodrome']} Area {r['area']}"
+    return {"rows": rows, "no_hgt": ad210.load_csv(p["no_hgt_csv"]), "xref": ad210.load_csv(p["xref_csv"]),
+            "tiles": tiles_mod.load(p["tiles_csv"])}
+
+
+def _two_images(doc, paths, width_in):
+    from docx.shared import Inches
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.keep_with_next = True  # caption stays on the same page
+    for i, path in enumerate(paths):
+        if i:
+            p.add_run("  ")
+        p.add_run().add_picture(str(path), width=Inches(width_in))
+
+
+def ad210_section(doc, cap, C, enr_tiles):
+    from PIL import Image
+    A = ad210_load(C)
+    rows, no_hgt, xref = A["rows"], A["no_hgt"], A["xref"]
+    icaos = [icao for icao, _ in ad210.AERODROMES[C.slug]]
+    allst = stats([r["v"] for r in rows])
+    groups = group_stats(rows, lambda r: r["group"])
+    groups.sort(key=lambda g: g["name"])
+    rows_by_group = {}
+    for r in rows:
+        rows_by_group.setdefault(r["group"], []).append(r)
+    areas = sorted({r["area"][0] for r in rows})            # "2", "3"
+    T = C.big_threshold_m
+    big = sorted([r for r in rows if abs(r["v"]) > T], key=lambda r: -abs(r["v"]))
+    geoid = [float(r["geoid_correction_m"]) for r in rows]
+    nosurv = [r for r in rows if r["survey_report_available"] == "False"]
+    enr_xref = sorted({x["id"] for x in xref if x["id"].startswith("LY_OBST_")})
+    ids_all = [r["id"] for r in rows] + [r["id"] for r in no_hgt]
+    dup = sorted({i for i in ids_all if ids_all.count(i) > 1})
+    ad_tiles = A["tiles"]
+    enr_tile_ids = {t["tile"] for t in enr_tiles}
+
+    doc.add_heading("5. Aerodrome obstacles (AD 2.10)", level=1)
+    doc.add_paragraph(
+        f"This section applies the comparison of Section 2 to the obstacles published for {ad_names(C)} in "
+        f"AD 2.10 “Aerodrome obstacles” of the SMATSA eAIP ({ad210.EAIP_EDITION}). AD 2.10 lists obstacles in "
+        "Area 2 (sub-areas 2a, 2b and 2c) and in Area 3 of each aerodrome, each with its elevation (ELEV) and "
+        "height above ground (HGT); the obstacle base is derived as ELEV − HGT, as for ENR 5.4. Only rows that "
+        f"publish both values are compared (Table {cap.next('Table')}).")
+    cnt = []
+    for icao in icaos:
+        cnt.append([f"{icao} {dict(ad210.AERODROMES[C.slug])[icao]}",
+                    str(sum(1 for r in rows if r["aerodrome"] == icao)),
+                    str(sum(1 for r in no_hgt if r["aerodrome"] == icao)),
+                    str(sum(1 for r in xref if r["aerodrome"] == icao))])
+    cnt.append(["Total", str(len(rows)), str(len(no_hgt)), str(len(xref))])
+    _table(doc, ["Aerodrome", "ELEV and HGT (compared)", "ELEV only, HGT not available",
+                 "Cross-references"], cnt, col_widths_cm=[4.6, 3.6, 3.8, 3.4])
+    cap.add(doc, "Table", "AD 2.10 obstacle rows per aerodrome. A cross-reference row points to an obstacle "
+                          "listed elsewhere (ENR 5.4, or the other area table of the same aerodrome) and is "
+                          "not counted again.")
+    notes = []
+    if enr_xref:
+        notes.append(f"The ENR 5.4 obstacles referenced from AD 2.10 ({', '.join(enr_xref)}) are part of "
+                     "Sections 3–4.")
+    if dup:
+        notes.append(f"{', '.join(dup)} is published twice, for two different obstacles; only the row with "
+                     "HGT is compared.")
+    by_area = {a: [r for r in rows if r["area"][0] == a] for a in areas}
+    notes.append(f"All compared obstacles are in Area {areas[0]}." if len(areas) == 1 else
+                 "Compared obstacles by area: " + "; ".join(f"Area {a}: {len(v)}" for a, v in by_area.items())
+                 + ".")
+    doc.add_paragraph(" ".join(notes))
+
+    # stated uncertainties --------------------------------------------------
+    doc.add_heading("Stated uncertainties of the aerodrome obstacle data", level=2)
+    def res_txt(rs, key, unit_whole, unit_dec):
+        vals = sorted({float(r[key]) for r in rs})
+        return " or ".join((unit_whole if v >= 1 else unit_dec) for v in vals)
+    unc = [
+        ["Vertical"] + [f"ICAO data-quality requirement: {AREA_REQ[a][0]:g} m (90 % confidence). ELEV and "
+                        f"HGT published in {res_txt(by_area[a], 'elev_resolution_ft', 'whole feet', '0.1 ft')}."
+                        for a in areas],
+        ["Horizontal"] + [f"ICAO requirement: {AREA_REQ[a][1]:g} m (90 %). Coordinates published to "
+                          f"{res_txt(by_area[a], 'coord_resolution_arcsec', '1″', '0.1″')}." for a in areas],
+        ["Height reference"] + ["EGM96 geoid (eAIP GEN 2.1 §4.2); converted to EGM2008 here." for a in areas],
+        ["Survey report"] + [
+            (f"{sum(1 for r in by_area[a] if r['survey_report_available'] == 'False')} obstacles marked "
+             "“survey report not available”." if any(r["survey_report_available"] == "False" for r in by_area[a])
+             else "None is marked “survey report not available”.") for a in areas],
+    ]
+    wcol = 13.2 / len(areas)
+    _table(doc, [""] + [f"Area {a}" + (" (2a, 2b, 2c)" if a == "2" else "") for a in areas], unc,
+           col_widths_cm=[2.6] + [wcol] * len(areas))
+    cap.add(doc, "Table", "Stated uncertainties of the AD 2.10 obstacle data. CopDEM as in Table 1.")
+    tl = "; ".join(f"{tile_short(t)} LE90 {float(t['le90_m']):.2f} m" for t in ad_tiles)
+    in_b = all(t["tile"] in enr_tile_ids for t in ad_tiles)
+    doc.add_paragraph(
+        f"The CopDEM readings come from {len(ad_tiles)} tile{'s' if len(ad_tiles) > 1 else ''} ({tl})"
+        + (", listed in Annex B." if in_b else ".")
+        + f" The EGM96→EGM2008 conversion applied per obstacle is {min(geoid):+.2f} to {max(geoid):+.2f} m. "
+        "The caveats in Section 1 apply here too; in addition, many aerodrome obstacles (fences, signs, "
+        "poles, small buildings) are much smaller than a CopDEM cell (≈ 30 m).")
+
+    # results ----------------------------------------------------------------
+    doc.add_heading("Results", level=2)
+    hdr = ["", "n", "mean", "median", "stdev", "LE68", "LE90", "min", "max"]
+    srow = lambda label, s: [label, str(s["n"]), f1(s["mean"]), f1(s["median"]), f2(s["stdev"]),
+                             f2(s["le68"]), f2(s["le90"]), f1(s["min"]), f1(s["max"])]
+    tab_rows = [srow("All aerodrome obstacles", allst)]
+    for icao in icaos:
+        tab_rows.append(srow(icao, stats([r["v"] for r in rows if r["aerodrome"] == icao])))
+    tab_rows += [srow(g["name"], g) for g in groups]
+    if nosurv:
+        surv = [r["v"] for r in rows if r["survey_report_available"] == "True"]
+        tab_rows += [srow("Survey report available", stats(surv)),
+                     srow("Survey report not available", stats([r["v"] for r in nosurv]))]
+    _table(doc, hdr, tab_rows, col_widths_cm=[4.6, 1.0, 1.4, 1.4, 1.3, 1.3, 1.3, 1.4, 1.4])
+    cap.add(doc, "Table", f"Summary statistics of {PARAM} (m), AD 2.10 obstacles, by aerodrome and area.")
+
+    f_map = cap.next("Figure")
+    doc.add_paragraph(f"Figure {f_map} shows the compared obstacles at each aerodrome; Figure {f_map + 1} "
+                      "every discrepancy by aerodrome and area.")
+    jpgs = []
+    for icao in icaos:
+        png = CHART_DIR / f"{C.code}_ad210_{icao}_map.png"
+        if not png.exists():
+            raise FileNotFoundError(f"{png} missing - run `python {C.run_script} figure` first")
+        jpg = png.with_suffix(".jpg")
+        Image.open(png).convert("RGB").save(jpg, quality=85, optimize=True)
+        jpgs.append(jpg)
+    _two_images(doc, jpgs, 2.9)
+    cap.add(doc, "Figure", "AD 2.10 obstacles compared (yellow), " + ", ".join(
+        f"{'left' if i == 0 else 'right'}: {icao}" for i, icao in enumerate(icaos))
+        + ". ESRI World Imagery with the ESRI World Boundaries and Places overlay; rendered with "
+        f"the QGIS project {C.qgs_name}.")
+    p_groups = CHART_DIR / f"{C.code}_ad210_groups.png"
+    # label only far outliers; clustered labels near the threshold overlap (all are in the table)
+    ann = 2 * T if 0 < sum(1 for r in rows if abs(r["v"]) > 2 * T) <= 6 else None
+    chart_strip(groups, p_groups, annotate_abs_over=ann, rows_by_group=rows_by_group)
+    w.add_image(doc, p_groups)
+    cap.add(doc, "Figure", f"{PARAM} per aerodrome and area, AD 2.10 obstacles. Each dot is one obstacle; "
+                           "the black tick is the group mean."
+            + (f" Discrepancies larger than {ann:g} m are labelled." if ann else ""))
+
+    types = group_stats(rows, lambda r: r["obstacle_type"])
+    main_types = [g for g in types if g["n"] >= 3]
+    rest = [g for g in types if g["n"] < 3]
+    type_rows = [[g["name"], str(g["n"]), f1(g["mean"]), f1(g["median"]), f2(g["stdev"]), f2(g["le90"]),
+                  f1(g["min"]), f1(g["max"])] for g in main_types]
+    if rest:
+        rv = [v for g in rest for v in g["values"]]
+        s = stats(rv)
+        type_rows.append([f"Other types ({len(rest)})", str(s["n"]), f1(s["mean"]), f1(s["median"]),
+                          f2(s["stdev"]), f2(s["le90"]), f1(s["min"]), f1(s["max"])])
+    _table(doc, ["Obstacle type", "n", "mean", "median", "stdev", "LE90", "min", "max"], type_rows,
+           col_widths_cm=[3.8, 1.1, 1.4, 1.4, 1.3, 1.3, 1.4, 1.4])
+    cap.add(doc, "Table", f"{PARAM} (m) by obstacle type, AD 2.10 obstacles, types as published."
+            + (f" Other types (n < 3 each): {', '.join(g['name'] for g in rest)}." if rest else ""))
+
+    # analysis ---------------------------------------------------------------
+    doc.add_heading("Analysis", level=2)
+    paras = [
+        ("Overall. ",
+         f"Across all {allst['n']} AD 2.10 obstacles the discrepancy has mean {allst['mean']:+.2f} m, median "
+         f"{allst['median']:+.2f} m and LE90 {allst['le90']:.2f} m, ranging from {allst['min']:+.2f} to "
+         f"{allst['max']:+.2f} m. {sum(1 for r in rows if r['v'] < 0)} discrepancies are negative "
+         f"(CopDEM lower) and {sum(1 for r in rows if r['v'] >= 0)} positive."),
+        ("By aerodrome and area. ",
+         "; ".join(f"{g['name']} (n={g['n']}) mean {g['mean']:+.2f} m, median {g['median']:+.2f} m, "
+                   f"stdev {g['stdev']:.2f} m" if g["n"] > 1 else f"{g['name']} (n=1) {g['mean']:+.2f} m"
+                   for g in groups) + "."),
+        ("By obstacle type. ",
+         "; ".join(f"{g['name']} (n={g['n']}) mean {g['mean']:+.2f} m" for g in main_types)
+         + (f"; the other {sum(g['n'] for g in rest)} obstacles are of {len(rest)} types with n < 3 each."
+            if rest else ".")),
+    ]
+    if nosurv:
+        sv = stats([r["v"] for r in rows if r["survey_report_available"] == "True"])
+        ns = stats([r["v"] for r in nosurv])
+        paras.append(("By survey-report flag. ",
+                      f"With a survey report (n={sv['n']}): mean {sv['mean']:+.2f} m, LE90 {sv['le90']:.2f} m. "
+                      f"Marked “survey report not available” (n={ns['n']}, all at "
+                      f"{', '.join(sorted({r['aerodrome'] for r in nosurv}))}): mean {ns['mean']:+.2f} m, "
+                      f"LE90 {ns['le90']:.2f} m."))
+    if big:
+        comp = {}
+        for r in big:
+            by_type = comp.setdefault(r["group"], {})
+            by_type[r["obstacle_type"]] = by_type.get(r["obstacle_type"], 0) + 1
+        big_txt = (f"{len(big)} obstacle{'s have' if len(big) > 1 else ' has'} |discrepancy| > {T:g} m "
+                   f"(Table {cap.next('Table')}) — "
+                   + "; ".join(f"{g}: " + ", ".join(f"{t} {n}" for t, n in ts.items())
+                               for g, ts in comp.items()) + ".")
+    else:
+        big_txt = f"No obstacle has |discrepancy| > {T:g} m."
+    paras.append(("Largest discrepancies. ", big_txt))
+    for lead, text in paras:
+        p = doc.add_paragraph()
+        p.add_run(lead).bold = True
+        p.add_run(text)
+    if big:
+        _table(doc, ["ID", "Type", "Area", "ELEV (ft)", "HGT (ft)", "Base (m)", "CopDEM (m)", "Discr. (m)"],
+               [[r["id"], r["obstacle_type"], r["area"], f"{float(r['elev_top_amsl_ft']):g}",
+                 f"{float(r['height_agl_ft']):g}", f"{float(r['elev_base_egm2008_m']):.1f}",
+                 f"{float(r['dem_single_egm2008_m']):.1f}", f1(r["v"])] for r in big],
+               col_widths_cm=[3.4, 2.2, 1.1, 1.6, 1.6, 1.6, 1.8, 1.7])
+        cap.add(doc, "Table", f"AD 2.10 obstacles with |discrepancy| > {T:g} m. ELEV and HGT as published; "
+                              "base and CopDEM on EGM2008.")
+
+    doc.add_heading("Summary", level=2)
+    summary = [
+        f"Discrepancy {PARAM}, all {allst['n']} AD 2.10 obstacles of {', '.join(icaos)}: mean "
+        f"{allst['mean']:+.2f} m, median {allst['median']:+.2f} m, LE90 {allst['le90']:.2f} m.",
+        "By aerodrome and area, means range from "
+        f"{min(g['mean'] for g in groups):+.2f} m ({min(groups, key=lambda g: g['mean'])['name']}) to "
+        f"{max(g['mean'] for g in groups):+.2f} m ({max(groups, key=lambda g: g['mean'])['name']})"
+        + (f"; {len(big)} obstacles exceed ±{T:g} m." if big else "."),
+        "Stated uncertainties: CopDEM tile LE90 "
+        + "–".join(dict.fromkeys(f"{v:.2f}" for v in (min(float(t["le90_m"]) for t in ad_tiles),
+                                                       max(float(t["le90_m"]) for t in ad_tiles))))
+        + " m; ICAO requirement " + ", ".join(f"Area {a} {AREA_REQ[a][0]:g} m vertical, {AREA_REQ[a][1]:g} m "
+                                             "horizontal" for a in areas) + ".",
+        f"{len(no_hgt)} further AD 2.10 obstacles are published without HGT, so their base cannot be "
+        "derived and they are not compared.",
+    ]
+    for text in summary:
+        bullet(doc, text)
+    return A
 
 
 def build(country=SERBIA, output_dir=None):
@@ -481,6 +735,12 @@ def build(country=SERBIA, output_dir=None):
         "permanent obstacles in Area 1 that are ≥ 328 ft (100 m) above ground — not a full national "
         f"obstacle inventory. {C.sites(ctx)} CopDEM is described in "
         "Annex A, input data in Annex B and processing steps in Annex C.")
+    ad_ctx = ad210_load(C)
+    doc.add_paragraph(
+        f"Section 5 applies the same comparison to {len(ad_ctx['rows'])} obstacles in the aerodrome "
+        f"environment of {ad_names(C)}, published in AD 2.10 “Aerodrome obstacles” of the SMATSA eAIP "
+        f"({ad210.EAIP_EDITION}). The rest of Section 1 and Sections 3–4 refer to the ENR 5.4 "
+        "obstacles only; the method (Section 2) is the same for both.")
 
     doc.add_heading("Stated uncertainties of the two datasets", level=2)
     survey_txt = (f"{nosurv['n']} obstacles are marked “survey report not available”." if nosurv
@@ -570,11 +830,12 @@ def build(country=SERBIA, output_dir=None):
     from PIL import Image
     map_jpg = CHART_DIR / f"{C.code}_qgis_map.jpg"
     Image.open(C.qgis_map_png).convert("RGB").save(map_jpg, quality=85, optimize=True)
-    w.add_image(doc, map_jpg, width_in=5.6)
+    fw = lambda k, default=6.2: C.fig_widths_in.get(k, default)
+    w.add_image(doc, map_jpg, width_in=fw("map", 5.6))
     cap.add(doc, "Figure", "Obstacle locations (yellow) from AIP ENR 5.4, on ESRI World Imagery with the "
                            "ESRI World Boundaries and Places overlay. Rendered from the QGIS project "
                            f"{C.qgs_name}.")
-    w.add_image(doc, p_hist)
+    w.add_image(doc, p_hist, width_in=fw("hist"))
     cap.add(doc, "Figure", f"Distribution of {PARAM}, all {allst['n']} obstacles, 1 m bins.")
 
     f_types = cap.next("Figure")
@@ -585,7 +846,7 @@ def build(country=SERBIA, output_dir=None):
                   f2(g["le90"]), f1(g["min"]), f1(g["max"])] for g in types],
                 col_widths_cm=[3.4, 1.1, 1.4, 1.4, 1.3, 1.3, 1.4, 1.4])
     cap.add(doc, "Table", f"{PARAM} (m) by obstacle type.")
-    w.add_image(doc, p_types)
+    w.add_image(doc, p_types, width_in=fw("types"))
     types_cap = (f"{PARAM} per obstacle type. Each dot is one obstacle; the black tick is the "
                  "type mean. The grey band is ±LE90 of the wind-turbine discrepancies.")
     if C.types_annotate_over_m:
@@ -595,7 +856,7 @@ def build(country=SERBIA, output_dir=None):
         types_cap += (" values beyond the axis (" + "; ".join(f"{r['id']}, {r['v']:+.1f} m" for r in off_scale)
                       + ") are shown as an arrowhead at the edge.")
     cap.add(doc, "Figure", types_cap)
-    w.add_image(doc, p_farms)
+    w.add_image(doc, p_farms, width_in=fw("farms"))
     cap.add(doc, "Figure", f"{PARAM} per wind farm. Each dot is one turbine; the black tick is the farm "
                            "mean. Farm groups as named in the AIP location field.")
 
@@ -677,6 +938,9 @@ def build(country=SERBIA, output_dir=None):
     for text in summary:
         bullet(doc, text)
 
+    # 5 Aerodrome obstacles (AD 2.10) ------------------------------------------
+    ad = ad210_section(doc, cap, C, tiles)
+
     # Annex A CopDEM ------------------------------------------------------------
     doc.add_page_break()
     doc.add_heading("Annex A. Copernicus DEM GLO-30 — main features", level=1)
@@ -714,6 +978,12 @@ def build(country=SERBIA, output_dir=None):
          "Obstacle position, ELEV, HGT, type, survey-report flag"],
         ["VFR AIP Serbia/Montenegro GEN 2.1 §4.2", "SMATSA llc", "EAD Basic",
          "Vertical reference of AIP data (EGM96)"],
+        [f"SMATSA eAIP AD 2.10, {', '.join(i for i, _ in ad210.AERODROMES[C.slug])}",
+         f"SMATSA llc, {ad210.EAIP_EDITION}",
+         "smatsa.rs eAIP, public HTML pages LY-AD-2.<ICAO>-en-GB.html",
+         "Aerodrome obstacle position, ELEV, HGT, type, area (Section 5)"],
+        ["SMATSA eAIP GEN 2.1 §4.2", f"SMATSA llc, {ad210.EAIP_EDITION}", "smatsa.rs eAIP",
+         "Vertical reference of AD 2.10 data (EGM96)"],
         ["EGM96 and EGM2008 geoid grids", "NGA, via PROJ data (pyproj)", "PROJ network grids",
          "EGM96 → EGM2008 conversion of obstacle elevations"],
         ["ESRI World Imagery; ESRI World Boundaries and Places", "Esri (ArcGIS Online)",
@@ -757,16 +1027,23 @@ def build(country=SERBIA, output_dir=None):
         ("Sampling. ", "Bilinearly interpolate the DEM at each obstacle coordinate from the native chunk "
          "files (not from the display mosaic)."),
         ("Discrepancy. ", "CopDEM reading − obstacle base (EGM2008), per obstacle."),
+        ("Aerodrome obstacles. ", f"Read the AD 2.10 tables of the eAIP AD 2 page of {ad_names(C)} row by "
+         "row; keep the rows that publish both ELEV and HGT; count rows with HGT “Data not AVBL” and "
+         "cross-reference rows without using them. Then base elevation, vertical datum, sampling and "
+         f"discrepancy as in steps 2, 3, 5 and 6. {len(ad['rows'])} obstacles compared, 0 parse errors."),
         ("Tile metadata. ", "For each 1° tile containing an obstacle, read LE90/LE68, ICESat point "
          "count, analysis date, TanDEM-X acquisition count and period from the official tile metadata "
          "and Accuracy Mask; check that XML and KML LE90 agree."),
         ("Statistics. ", "n, mean, median, standard deviation, LE68, LE90 (nearest-rank percentiles of "
          "|discrepancy|), min, max — overall, per obstacle type, per wind farm"
-         + (" and by survey-report flag." if nosurv else ".")),
-        ("Map figure. ", f"Render Figure 1 headless from the QGIS project {C.qgs_name} (project CRS "
-         "EPSG:3857) with PyQGIS: ESRI World Imagery, ESRI Boundaries and Places, obstacle points."),
-        ("Outputs. ", "This report; HTML report; CSV/GeoJSON of all per-obstacle values; QGIS project "
-         f"{C.qgs_name}. Reproducible with python {C.run_script}."),
+         + (" and by survey-report flag" if nosurv else "")
+         + "; for AD 2.10, per aerodrome and area and per obstacle type."),
+        ("Map figures. ", f"Render Figure 1 headless from the QGIS project {C.qgs_name} (project CRS "
+         "EPSG:3857) with PyQGIS: ESRI World Imagery, ESRI Boundaries and Places, obstacle points. The "
+         "aerodrome maps of Section 5 are rendered the same way, with the AD 2.10 points of each "
+         "aerodrome."),
+        ("Outputs. ", "This report; HTML report; CSV/GeoJSON of all per-obstacle values (ENR 5.4 and "
+         f"AD 2.10); QGIS project {C.qgs_name}. Reproducible with python {C.run_script}."),
     ]:
         numbered(doc, text, lead)
 

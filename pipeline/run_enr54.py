@@ -7,8 +7,10 @@ re-implements a step. Run from the repo root:
     python pipeline/run_serbia.py               # all steps
     python pipeline/run_montenegro.py extract   # from a given step onward
 
-Steps: ingest, dem, vrt, extract, geojson, undulation, report, tiles, qgis, figure, word.
-The figure step renders the Word report's map from copdem_<country>.qgs and
+Steps: ingest, dem, vrt, extract, geojson, undulation, report, tiles, ad210, qgis, figure, word.
+ad210 adds the aerodrome obstacles (eAIP AD 2.10, obstacles_ad210.py): parse,
+sample CopDEM, GeoJSON, tile metadata. The figure step renders the Word
+report's maps (whole country, and one per aerodrome) from copdem_<country>.qgs and
 needs QGIS's Python (default OSGeo4W python-qgis.bat; override with
 QGIS_PYTHON). DEM fetch needs CDSE credentials in .env (see README).
 See docs/serbia.md and docs/montenegro.md.
@@ -80,6 +82,17 @@ class Pipeline:
         import copdem_tile_metadata
         copdem_tile_metadata.build(self.points_csv, self.tiles_csv)
 
+    def ad210(self):
+        import copdem_tile_metadata
+        import export_geojson
+        import extract_dem
+        import obstacles_ad210
+        p = obstacles_ad210.paths(self.slug)
+        obstacles_ad210.ingest(self.slug)
+        extract_dem.run(p["points_csv"], self.dem_dir, p["diff_csv"])
+        export_geojson.csv_to_geojson(p["diff_csv"], p["diff_geojson"])
+        copdem_tile_metadata.build(p["points_csv"], p["tiles_csv"])
+
     def qgis(self):
         import build_qgis_project_montenegro as qb
         qb.build_project(country=self.name, code=self.code, dem_vrt=self.dem_vrt,
@@ -91,15 +104,22 @@ class Pipeline:
         """Render the QGIS map figure for the Word report (needs QGIS's Python)."""
         launcher = os.environ.get("QGIS_PYTHON", r"C:\OSGeo4W\bin\python-qgis.bat")
         self.map_png.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run([launcher, str(Path(__file__).parent / "render_qgis_figure.py"),
-                        str(self.qgs), str(self.map_png)], check=True)
+        script = str(Path(__file__).parent / "render_qgis_figure.py")
+        subprocess.run([launcher, script, str(self.qgs), str(self.map_png)], check=True)
+        import obstacles_ad210
+        geojson = obstacles_ad210.paths(self.slug)["diff_geojson"]
+        for icao, _ in obstacles_ad210.AERODROMES[self.slug]:
+            out = self.map_png.with_name(f"{self.code}_ad210_{icao}_map.png")
+            # at least 1.5 km across, so a tight cluster still shows the aerodrome
+            subprocess.run([launcher, script, str(self.qgs), str(out), str(geojson),
+                            f"\"aerodrome\" = '{icao}'", "1500"], check=True)
 
     def word(self):
         import word_report_enr54 as wr
         wr.build(wr.COUNTRIES[self.slug])
 
     STEPS = ["ingest", "dem", "vrt", "extract", "geojson", "undulation", "report", "tiles",
-             "qgis", "figure", "word"]
+             "ad210", "qgis", "figure", "word"]
 
     def main(self, argv):
         start = self.STEPS.index(argv[1]) if len(argv) > 1 else 0

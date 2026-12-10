@@ -236,6 +236,16 @@ generator now does itself; the old file is in git history (commit 1476a69).
 The project now has the same layers as Serbia's, including the ESRI
 Boundaries and Places overlay, and its labels have no 5×5 values.
 
+## Aerodrome obstacles, AD 2.10 (since 2026-12-10)
+
+The Montenegro report's Section 5 compares CopDEM with the AD 2.10
+obstacles of **Podgorica (LYPG)** and **Tivat (LYTV)**, 193 with ELEV and
+HGT. See [serbia.md](serbia.md#aerodrome-obstacles-ad-210-since-2026-12-10)
+for the parser, pipeline step and report structure, shared by both
+countries. Montenegro-specific: Tivat's Area 2 rows all lack HGT, so Tivat
+is compared on Area 3 only (88 fences and the ATC tower, all at the runway
+ends and apron); Podgorica has both Area 2 and Area 3.
+
 ## Parked: Romania
 
 Romania was the original next-country target before Montenegro. Its
