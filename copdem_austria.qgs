@@ -1088,11 +1088,11 @@
                   <Option name="spec" type="QString" value="rgb"/>
                 </Option>
               </colorramp>
-              <item alpha="255" label="-30 m (CopDEM well below LiDAR)" color="#2166ac" value="-30"/>
-              <item alpha="255" label="-15 m" color="#67a9cf" value="-15"/>
+              <item alpha="255" label="-30 m (CopDEM well below LiDAR)" color="#b2182b" value="-30"/>
+              <item alpha="255" label="-15 m" color="#fddbc7" value="-15"/>
               <item alpha="255" label="0 m" color="#f7f7f7" value="0"/>
-              <item alpha="255" label="15 m" color="#fddbc7" value="15"/>
-              <item alpha="255" label="30 m (CopDEM well above LiDAR)" color="#b2182b" value="30"/>
+              <item alpha="255" label="15 m" color="#67a9cf" value="15"/>
+              <item alpha="255" label="30 m (CopDEM well above LiDAR)" color="#2166ac" value="30"/>
               <rampLegendSettings orientation="2" maximumLabel="" direction="0" prefix="" minimumLabel="" useContinuousLegend="1" suffix="">
                 <numericFormat id="basic">
                   <Option type="Map">

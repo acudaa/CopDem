@@ -188,7 +188,7 @@ Austria's original `build_qgis_project.py` output) loads, foreground to
 background:
 
 1. DEM vs. obstacle base — difference (`error_single_m`, same diverging
-   blue/red classes as Austria's diff layer)
+   red/blue classes as Austria's diff layer: red = CopDEM lower)
 2. Obstacles (simple points), labeled with type + AGL height
 3. EGM96 vs. EGM2008 undulation correction (new — diverging blue/white/red)
 4. Copernicus DEM GLO-30, recalculated to EGM96 (new)

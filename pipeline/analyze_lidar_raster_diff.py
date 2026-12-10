@@ -237,7 +237,7 @@ def build_report():
     --page: #f9f9f7; --surface: #fcfcfb;
     --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
     --gridline: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.10);
-    --series-pos: #e34948; --series-neg: #2a78d6;
+    --series-pos: #2a78d6; --series-neg: #e34948;
   }}
   @media (prefers-color-scheme: dark) {{
     :root:where(:not([data-theme="light"])) {{
@@ -245,7 +245,7 @@ def build_report():
       --page: #0d0d0d; --surface: #1a1a19;
       --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #898781;
       --gridline: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.10);
-      --series-pos: #e66767; --series-neg: #3987e5;
+      --series-pos: #3987e5; --series-neg: #e66767;
     }}
   }}
   :root[data-theme="dark"] {{
@@ -253,7 +253,7 @@ def build_report():
     --page: #0d0d0d; --surface: #1a1a19;
     --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #898781;
     --gridline: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.10);
-    --series-pos: #e66767; --series-neg: #3987e5;
+    --series-pos: #3987e5; --series-neg: #e66767;
   }}
   * {{ box-sizing: border-box; }}
   body {{

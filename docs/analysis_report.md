@@ -100,8 +100,10 @@ correction history).
 
 ## Chart design (per the dataviz skill)
 
-- **Both fields are signed and centered near zero** → diverging blue/red
-  for both (blue = DEM reads below the obstacle base, red = above),
+- **Both fields are signed and centered near zero** → diverging red/blue
+  for both (red = DEM reads below the obstacle base, i.e. CopDEM
+  underestimates; blue = above, CopDEM overestimates; swapped from
+  blue-low/red-high on 2026-12-10),
   matching the same convention already used in the QGIS difference
   layer's symbology (see [qgis_project.md](qgis_project.md)) for
   consistency across deliverables.
@@ -109,7 +111,7 @@ correction history).
   obstacle type names are long ("Windkraftanlage / Windpower plant"),
   and horizontal bars keep labels readable without rotation or
   truncation.
-- The diverging blue/red pair was run through the skill's palette
+- The diverging red/blue pair was run through the skill's palette
   validator (`validate_palette.js`) for both light and dark mode — all
   checks pass (CVD separation, normal-vision floor, contrast) in both.
 - Every mark (histogram bin, bar) carries a hover/focus tooltip with the

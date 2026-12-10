@@ -103,9 +103,9 @@ def _build_dem_layer(layer_id, vrt_path, layer_name):
 
 def _build_diverging_raster_layer(layer_id, tif_path, layer_name, vmin, vmax, unit_label="m"):
     """Diverging pseudocolor raster (blue-white-red), for the undulation
-    correction layer — reuses the SAME blue/red convention as every other
-    diverging chart/layer in this project (#2166ac..#b2182b family, matching
-    the diff-layer marker colors in _build_diff_layer)."""
+    correction layer (EGM2008 - EGM96, low = blue). Not a CopDEM-vs-reference
+    quantity, so it keeps blue-low/red-high; the CopDEM discrepancy layers
+    use red = CopDEM lower, blue = CopDEM higher (_build_diff_layer)."""
     maplayer = ET.Element("maplayer", type="raster", hasScaleBasedVisibilityFlag="0")
     ET.SubElement(maplayer, "id").text = layer_id
     ET.SubElement(maplayer, "datasource").text = f"./{tif_path.relative_to(ROOT_DIR).as_posix()}"
@@ -181,12 +181,14 @@ def _build_diff_layer(layer_id, diff_geojson_path, layer_name, shape="circle", l
     # build_qgis_project.py._build_diff_layer) - kept identical for visual
     # consistency across both country projects.
     ranges = [
-        (-1e6, -15, "< -15 m (CopDEM well below obstacle base)", "#2166ac"),
-        (-15, -5, "-15 to -5 m", "#67a9cf"),
-        (-5, 0, "-5 to 0 m", "#d1e5f0"),
-        (0, 5, "0 to 5 m", "#fddbc7"),
-        (5, 15, "5 to 15 m", "#ef8a62"),
-        (15, 1e6, "> 15 m (CopDEM well above obstacle base)", "#b2182b"),
+        # red = CopDEM lower than the obstacle base (underestimates),
+        # blue = CopDEM higher (overestimates); swapped from blue-low on 2026-12-10
+        (-1e6, -15, "< -15 m (CopDEM well below obstacle base)", "#b2182b"),
+        (-15, -5, "-15 to -5 m", "#ef8a62"),
+        (-5, 0, "-5 to 0 m", "#fddbc7"),
+        (0, 5, "0 to 5 m", "#d1e5f0"),
+        (5, 15, "5 to 15 m", "#67a9cf"),
+        (15, 1e6, "> 15 m (CopDEM well above obstacle base)", "#2166ac"),
     ]
     renderer = ET.SubElement(maplayer, "renderer-v2", type="graduatedSymbol", attr="error_single_m",
                               graduatedMethod="GraduatedColor", symbollevels="0",

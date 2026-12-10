@@ -83,7 +83,7 @@
             <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
               <Option type="Map">
                 <Option type="QString" name="name" value="triangle" />
-                <Option type="QString" name="color" value="#2166ac" />
+                <Option type="QString" name="color" value="#b2182b" />
                 <Option type="QString" name="outline_color" value="#404040" />
                 <Option type="QString" name="outline_style" value="solid" />
                 <Option type="QString" name="outline_width" value="0.2" />
@@ -99,7 +99,7 @@
             <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
               <Option type="Map">
                 <Option type="QString" name="name" value="triangle" />
-                <Option type="QString" name="color" value="#67a9cf" />
+                <Option type="QString" name="color" value="#ef8a62" />
                 <Option type="QString" name="outline_color" value="#404040" />
                 <Option type="QString" name="outline_style" value="solid" />
                 <Option type="QString" name="outline_width" value="0.2" />
@@ -115,7 +115,7 @@
             <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
               <Option type="Map">
                 <Option type="QString" name="name" value="triangle" />
-                <Option type="QString" name="color" value="#d1e5f0" />
+                <Option type="QString" name="color" value="#fddbc7" />
                 <Option type="QString" name="outline_color" value="#404040" />
                 <Option type="QString" name="outline_style" value="solid" />
                 <Option type="QString" name="outline_width" value="0.2" />
@@ -131,7 +131,7 @@
             <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
               <Option type="Map">
                 <Option type="QString" name="name" value="triangle" />
-                <Option type="QString" name="color" value="#fddbc7" />
+                <Option type="QString" name="color" value="#d1e5f0" />
                 <Option type="QString" name="outline_color" value="#404040" />
                 <Option type="QString" name="outline_style" value="solid" />
                 <Option type="QString" name="outline_width" value="0.2" />
@@ -147,7 +147,7 @@
             <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
               <Option type="Map">
                 <Option type="QString" name="name" value="triangle" />
-                <Option type="QString" name="color" value="#ef8a62" />
+                <Option type="QString" name="color" value="#67a9cf" />
                 <Option type="QString" name="outline_color" value="#404040" />
                 <Option type="QString" name="outline_style" value="solid" />
                 <Option type="QString" name="outline_width" value="0.2" />
@@ -163,7 +163,7 @@
             <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
               <Option type="Map">
                 <Option type="QString" name="name" value="triangle" />
-                <Option type="QString" name="color" value="#b2182b" />
+                <Option type="QString" name="color" value="#2166ac" />
                 <Option type="QString" name="outline_color" value="#404040" />
                 <Option type="QString" name="outline_style" value="solid" />
                 <Option type="QString" name="outline_width" value="0.2" />
@@ -219,7 +219,7 @@
             <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
               <Option type="Map">
                 <Option type="QString" name="name" value="circle" />
-                <Option type="QString" name="color" value="#2166ac" />
+                <Option type="QString" name="color" value="#b2182b" />
                 <Option type="QString" name="outline_color" value="#404040" />
                 <Option type="QString" name="outline_style" value="solid" />
                 <Option type="QString" name="outline_width" value="0.2" />
@@ -235,7 +235,7 @@
             <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
               <Option type="Map">
                 <Option type="QString" name="name" value="circle" />
-                <Option type="QString" name="color" value="#67a9cf" />
+                <Option type="QString" name="color" value="#ef8a62" />
                 <Option type="QString" name="outline_color" value="#404040" />
                 <Option type="QString" name="outline_style" value="solid" />
                 <Option type="QString" name="outline_width" value="0.2" />
@@ -251,7 +251,7 @@
             <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
               <Option type="Map">
                 <Option type="QString" name="name" value="circle" />
-                <Option type="QString" name="color" value="#d1e5f0" />
+                <Option type="QString" name="color" value="#fddbc7" />
                 <Option type="QString" name="outline_color" value="#404040" />
                 <Option type="QString" name="outline_style" value="solid" />
                 <Option type="QString" name="outline_width" value="0.2" />
@@ -267,7 +267,7 @@
             <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
               <Option type="Map">
                 <Option type="QString" name="name" value="circle" />
-                <Option type="QString" name="color" value="#fddbc7" />
+                <Option type="QString" name="color" value="#d1e5f0" />
                 <Option type="QString" name="outline_color" value="#404040" />
                 <Option type="QString" name="outline_style" value="solid" />
                 <Option type="QString" name="outline_width" value="0.2" />
@@ -283,7 +283,7 @@
             <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
               <Option type="Map">
                 <Option type="QString" name="name" value="circle" />
-                <Option type="QString" name="color" value="#ef8a62" />
+                <Option type="QString" name="color" value="#67a9cf" />
                 <Option type="QString" name="outline_color" value="#404040" />
                 <Option type="QString" name="outline_style" value="solid" />
                 <Option type="QString" name="outline_width" value="0.2" />
@@ -299,7 +299,7 @@
             <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
               <Option type="Map">
                 <Option type="QString" name="name" value="circle" />
-                <Option type="QString" name="color" value="#b2182b" />
+                <Option type="QString" name="color" value="#2166ac" />
                 <Option type="QString" name="outline_color" value="#404040" />
                 <Option type="QString" name="outline_style" value="solid" />
                 <Option type="QString" name="outline_width" value="0.2" />

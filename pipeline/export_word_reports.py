@@ -11,7 +11,7 @@ Charts are re-rendered as static matplotlib PNGs (not screenshots of the
 interactive HTML/SVG charts) — appropriate for a static document, and it
 means the by-type bar charts and histograms can use the exact same
 underlying bin/stat data as the HTML version without fighting browser
-screenshot cropping. Colors match the HTML reports' diverging blue/red
+screenshot cropping. Colors match the HTML reports' diverging red/blue
 (#2a78d6 / #e34948) and the QGIS difference layer's convention, for
 visual consistency across every deliverable in this project.
 
@@ -36,8 +36,10 @@ ROOT_DIR = Path(__file__).parent.parent
 OUTPUT_DIR = ROOT_DIR / "reports" / "word"
 TMP_CHART_DIR = OUTPUT_DIR / "_charts"
 
-COLOR_NEG = "#2a78d6"  # blue - matches the HTML reports / QGIS diff layer
-COLOR_POS = "#e34948"  # red
+# Sign of CopDEM minus reference: red = CopDEM lower (underestimates), blue =
+# CopDEM higher (overestimates). Matches the HTML reports / QGIS diff layers.
+COLOR_NEG = "#e34948"  # red
+COLOR_POS = "#2a78d6"  # blue
 COLOR_SEQ = "#2a78d6"
 
 HEADING_COLOR = RGBColor(0x0B, 0x0B, 0x0B)
