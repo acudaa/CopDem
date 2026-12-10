@@ -24,7 +24,7 @@
     <extent>
       <xmin>2162504.797</xmin>
       <ymin>5382849.142</ymin>
-      <xmax>2379639.648</xmax>
+      <xmax>2390660.278</xmax>
       <ymax>5816523.929</ymax>
     </extent>
     <rotation>0</rotation>
@@ -42,18 +42,765 @@
     </destinationsrs>
   </mapcanvas>
   <layer-tree-group>
-    <layer-tree-layer providerKey="ogr" id="ad210_diff_srb_cfa71909" name="Aerodrome obstacles (AD 2.10), CopDEM minus base" checked="Qt::Checked" expanded="1" />
-    <layer-tree-layer providerKey="ogr" id="obstacles_diff_srb_84e44be4" name="CopDEM minus obstacle base" checked="Qt::Checked" expanded="1" />
-    <layer-tree-layer providerKey="ogr" id="obstacles_points_srb_1e361800" name="Obstacles (simple points)" checked="Qt::Checked" expanded="1" />
-    <layer-tree-layer providerKey="gdal" id="egm96_undulation_srb_22f77799" name="EGM96 vs EGM2008 undulation correction (m)" checked="Qt::Unchecked" expanded="1" />
-    <layer-tree-layer providerKey="gdal" id="dem_egm96_srb_81296d87" name="CopDEM, recalculated to EGM96" checked="Qt::Unchecked" expanded="1" />
-    <layer-tree-layer providerKey="gdal" id="dem_mosaic_srb_12f3d45a" name="CopDEM, EGM2008" checked="Qt::Unchecked" expanded="1" />
-    <layer-tree-layer providerKey="wms" id="esri_places_srb_92507b7f" name="ESRI Boundaries and Places (overlay)" checked="Qt::Checked" expanded="1" />
-    <layer-tree-layer providerKey="wms" id="esri_ortho_srb_90cd992e" name="ESRI Satellite (ArcGIS/World_Imagery, background)" checked="Qt::Checked" expanded="1" />
+    <customproperties />
+    <layer-tree-group name="Major discrepancies" checked="Qt::Checked" expanded="1">
+      <customproperties />
+      <layer-tree-layer providerKey="ogr" id="major_srb_7e4e56f2" name="Major discrepancies (|CopDEM − base| &gt; 5 m)" checked="Qt::Checked" expanded="0" />
+      <layer-tree-layer providerKey="ogr" id="major_contours_srb_75c14bae" name="CopDEM contours at the major discrepancies" checked="Qt::Checked" expanded="0" />
+    </layer-tree-group>
+    <layer-tree-group name="All obstacles (ENR 5.4 + AD 2.10)" checked="Qt::Checked" expanded="1">
+      <customproperties />
+      <layer-tree-layer providerKey="ogr" id="error_single_m_srb_6c5ea6f5" name="CopDEM minus obstacle base" checked="Qt::Checked" expanded="0" />
+      <layer-tree-layer providerKey="ogr" id="error_srtm_m_srb_2e9615f2" name="SRTM GL1 minus obstacle base" checked="Qt::Unchecked" expanded="0" />
+      <layer-tree-layer providerKey="ogr" id="error_gem_dsm_m_srb_c38f6644" name="GEM-15 DSM minus obstacle base" checked="Qt::Unchecked" expanded="0" />
+      <layer-tree-layer providerKey="ogr" id="error_gem_dtm_m_srb_85f2f3b4" name="GEM-15 DTM minus obstacle base" checked="Qt::Unchecked" expanded="0" />
+    </layer-tree-group>
+    <layer-tree-group name="Obstacles by source" checked="Qt::Unchecked" expanded="0">
+      <customproperties />
+      <layer-tree-layer providerKey="ogr" id="ad210_diff_srb_8479be3a" name="Aerodrome obstacles (AD 2.10), CopDEM minus base" checked="Qt::Checked" expanded="0" />
+      <layer-tree-layer providerKey="ogr" id="obstacles_diff_srb_b8903cd0" name="En-route obstacles (ENR 5.4), CopDEM minus base" checked="Qt::Checked" expanded="0" />
+      <layer-tree-layer providerKey="ogr" id="obstacles_points_srb_da065f88" name="Obstacles (simple points)" checked="Qt::Unchecked" expanded="0" />
+    </layer-tree-group>
+    <layer-tree-group name="Elevation models" checked="Qt::Unchecked" expanded="0">
+      <customproperties />
+      <layer-tree-layer providerKey="gdal" id="dem_mosaic_srb_f29a3ddc" name="CopDEM, EGM2008" checked="Qt::Checked" expanded="0" />
+      <layer-tree-layer providerKey="gdal" id="dem_egm96_srb_c1e1b4e9" name="CopDEM, recalculated to EGM96" checked="Qt::Unchecked" expanded="0" />
+      <layer-tree-layer providerKey="gdal" id="egm96_undulation_srb_48c4d692" name="EGM96 vs EGM2008 undulation correction (m)" checked="Qt::Unchecked" expanded="0" />
+      <layer-tree-layer providerKey="gdal" id="srtm_srb_0495b624" name="SRTM GL1 v3 (heights on EGM96; remote, 1:250 000 and closer)" checked="Qt::Unchecked" expanded="0" />
+      <layer-tree-layer providerKey="gdal" id="gem_dsm_srb_23b151d6" name="GEM-15 DSM (EGM2008; remote, 1:250 000 and closer)" checked="Qt::Unchecked" expanded="0" />
+      <layer-tree-layer providerKey="gdal" id="gem_dtm_srb_8f174baa" name="GEM-15 DTM (EGM2008; remote, 1:250 000 and closer)" checked="Qt::Unchecked" expanded="0" />
+    </layer-tree-group>
+    <layer-tree-group name="Basemaps" checked="Qt::Checked" expanded="0">
+      <customproperties />
+      <layer-tree-layer providerKey="wms" id="esri_places_srb_792358ec" name="ESRI Boundaries and Places (overlay)" checked="Qt::Checked" expanded="0" />
+      <layer-tree-layer providerKey="wms" id="esri_ortho_srb_661350b3" name="ESRI Satellite (ArcGIS/World_Imagery, background)" checked="Qt::Checked" expanded="0" />
+    </layer-tree-group>
   </layer-tree-group>
   <projectlayers>
     <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
-      <id>ad210_diff_srb_cfa71909</id>
+      <id>major_srb_7e4e56f2</id>
+      <datasource>./data/obstacles/serbia/major_discrepancies.geojson</datasource>
+      <layername>Major discrepancies (|CopDEM − base| &gt; 5 m)</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <renderer-v2 type="graduatedSymbol" attr="error_single_m" graduatedMethod="GraduatedColor" symbollevels="0" enableorderby="0" forceraster="0">
+        <ranges>
+          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (CopDEM well below obstacle base)" render="true" uuid="{24ae72d9-cbbf-4929-8973-8b061fa63155}" />
+          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{2c7321d4-2f5d-40d1-a67f-f3509b606f04}" />
+          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{46017b66-0a60-4a37-aaec-6ea7ca620054}" />
+          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{ddc39082-4419-436e-b284-631ed9dde2f4}" />
+          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{e3f6edd7-a93c-45d2-ac6f-fbad0b810c38}" />
+          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (CopDEM well above obstacle base)" render="true" uuid="{f90d9264-b702-4cf6-a3a3-8b73b0d8496e}" />
+        </ranges>
+        <symbols>
+          <symbol type="marker" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="diamond" />
+                <Option type="QString" name="color" value="#b2182b" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="4.6" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="1" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="diamond" />
+                <Option type="QString" name="color" value="#ef8a62" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="4.6" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="2" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="diamond" />
+                <Option type="QString" name="color" value="#fddbc7" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="4.6" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="3" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="diamond" />
+                <Option type="QString" name="color" value="#d1e5f0" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="4.6" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="4" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="diamond" />
+                <Option type="QString" name="color" value="#67a9cf" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="4.6" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="5" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="diamond" />
+                <Option type="QString" name="color" value="#2166ac" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="4.6" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+        </symbols>
+      </renderer-v2>
+      <labeling type="simple">
+        <settings>
+          <text-style fieldName="&quot;id&quot; || char(10) || 'CopDEM − base: ' || round(&quot;error_single_m&quot;, 1) || ' m'" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="9" fontSizeUnit="Point" textColor="0,0,0,255" textOpacity="1" multilineHeight="1">
+            <text-buffer bufferDraw="1" bufferSize="1" bufferSizeUnit="MM" bufferColor="255,255,255,255" bufferOpacity="1" bufferNoFill="0" />
+          </text-style>
+          <shadow shadowDraw="1" shadowUnder="0" shadowOffsetAngle="135" shadowOffsetDist="1" shadowOffsetGlobal="1" shadowOffsetUnit="MM" shadowRadius="1.5" shadowRadiusUnit="MM" shadowRadiusAlphaOnly="0" shadowOpacity="0.7" shadowColor="0,0,0,255" shadowScale="100" />
+          <placement placement="1" quadOffset="2" offsetUnits="MM" xOffset="0" yOffset="-5" distUnits="MM" dist="5" overlapHandling="AllowOverlapIfRequired" priority="10" />
+        </settings>
+      </labeling>
+    </maplayer>
+    <maplayer type="vector" hasScaleBasedVisibilityFlag="1" minScale="50000" maxScale="0" geometry="Line" labelsEnabled="1">
+      <id>major_contours_srb_75c14bae</id>
+      <datasource>./data/obstacles/serbia/major_contours.geojson</datasource>
+      <layername>CopDEM contours at the major discrepancies</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <renderer-v2 type="singleSymbol" symbollevels="0" enableorderby="0" forceraster="0">
+        <symbols>
+          <symbol type="line" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleLine" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="line_color" value="0,229,238,255" />
+                <Option type="QString" name="line_width" value="0.3" />
+                <Option type="QString" name="line_width_unit" value="MM" />
+                <Option type="QString" name="line_style" value="solid" />
+                <Option type="QString" name="capstyle" value="round" />
+                <Option type="QString" name="joinstyle" value="round" />
+              </Option>
+            </layer>
+          </symbol>
+        </symbols>
+      </renderer-v2>
+      <labeling type="simple">
+        <settings>
+          <text-style fieldName="to_string(round(&quot;elev&quot;))" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="7" fontSizeUnit="Point" textColor="0,90,110,255" textOpacity="1" multilineHeight="1">
+            <text-buffer bufferDraw="1" bufferSize="0.7" bufferSizeUnit="MM" bufferColor="255,255,255,255" bufferOpacity="1" bufferNoFill="0" />
+          </text-style>
+          <placement placement="3" placementFlags="10" repeatDistance="60" repeatDistanceUnits="MM" overlapHandling="PreventOverlap" priority="2" />
+          <rendering obstacle="0" drawLabels="1" />
+        </settings>
+      </labeling>
+    </maplayer>
+    <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
+      <id>error_single_m_srb_6c5ea6f5</id>
+      <datasource>./data/obstacles/serbia/all_obstacles.geojson</datasource>
+      <layername>CopDEM minus obstacle base</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <renderer-v2 type="graduatedSymbol" attr="error_single_m" graduatedMethod="GraduatedColor" symbollevels="0" enableorderby="0" forceraster="0">
+        <ranges>
+          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (CopDEM well below obstacle base)" render="true" uuid="{dc1d3dff-af56-4e1f-b751-36af32f1e4b7}" />
+          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{85ef0a05-fc94-4083-bf95-36af2dc2d96a}" />
+          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{10bf6d79-f5e8-4dbb-9192-f893052527a3}" />
+          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{9253eafb-1770-4893-8183-cd016fe45d17}" />
+          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{d53795be-a121-4f5b-a8af-1a0eb0c73eb4}" />
+          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (CopDEM well above obstacle base)" render="true" uuid="{a2c00ad5-e9fd-4434-aacf-4091333b70a3}" />
+        </ranges>
+        <symbols>
+          <symbol type="marker" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#b2182b" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="1" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#ef8a62" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="2" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#fddbc7" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="3" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#d1e5f0" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="4" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#67a9cf" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="5" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#2166ac" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+        </symbols>
+      </renderer-v2>
+      <labeling type="simple">
+        <settings>
+          <text-style fieldName="&quot;id&quot; || char(10) || 'CopDEM − base: ' || round(&quot;error_single_m&quot;, 1) || ' m'" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="8" fontSizeUnit="Point" textColor="0,0,0,255" textOpacity="1" multilineHeight="1">
+            <text-buffer bufferDraw="1" bufferSize="1" bufferSizeUnit="MM" bufferColor="255,255,255,255" bufferOpacity="1" bufferNoFill="0" />
+          </text-style>
+          <shadow shadowDraw="1" shadowUnder="0" shadowOffsetAngle="135" shadowOffsetDist="1" shadowOffsetGlobal="1" shadowOffsetUnit="MM" shadowRadius="1.5" shadowRadiusUnit="MM" shadowRadiusAlphaOnly="0" shadowOpacity="0.7" shadowColor="0,0,0,255" shadowScale="100" />
+          <placement placement="1" quadOffset="2" offsetUnits="MM" xOffset="0" yOffset="-4" distUnits="MM" dist="4" overlapHandling="PreventOverlap" />
+          <rendering scaleVisibility="1" scaleMin="0" scaleMax="10001" />
+        </settings>
+      </labeling>
+    </maplayer>
+    <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
+      <id>error_srtm_m_srb_2e9615f2</id>
+      <datasource>./data/obstacles/serbia/all_obstacles.geojson</datasource>
+      <layername>SRTM GL1 minus obstacle base</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <renderer-v2 type="graduatedSymbol" attr="error_srtm_m" graduatedMethod="GraduatedColor" symbollevels="0" enableorderby="0" forceraster="0">
+        <ranges>
+          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (SRTM well below obstacle base)" render="true" uuid="{a872994b-4953-475b-93bc-2546a2fbc73c}" />
+          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{f5c921c7-02da-4f15-b245-99a7e419fdc7}" />
+          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{65116be3-1b87-4de6-8ebc-1c18b62016ae}" />
+          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{838dace9-05bf-40e3-8752-23ef912840a1}" />
+          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{08e47da9-a8f9-47e8-9dd1-997bb6d68a92}" />
+          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (SRTM well above obstacle base)" render="true" uuid="{695f0818-7057-4139-98d9-54b97131f20c}" />
+        </ranges>
+        <symbols>
+          <symbol type="marker" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#b2182b" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="1" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#ef8a62" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="2" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#fddbc7" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="3" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#d1e5f0" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="4" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#67a9cf" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="5" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#2166ac" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+        </symbols>
+      </renderer-v2>
+      <labeling type="simple">
+        <settings>
+          <text-style fieldName="&quot;id&quot; || char(10) || 'SRTM − base: ' || round(&quot;error_srtm_m&quot;, 1) || ' m'" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="8" fontSizeUnit="Point" textColor="0,0,0,255" textOpacity="1" multilineHeight="1">
+            <text-buffer bufferDraw="1" bufferSize="1" bufferSizeUnit="MM" bufferColor="255,255,255,255" bufferOpacity="1" bufferNoFill="0" />
+          </text-style>
+          <shadow shadowDraw="1" shadowUnder="0" shadowOffsetAngle="135" shadowOffsetDist="1" shadowOffsetGlobal="1" shadowOffsetUnit="MM" shadowRadius="1.5" shadowRadiusUnit="MM" shadowRadiusAlphaOnly="0" shadowOpacity="0.7" shadowColor="0,0,0,255" shadowScale="100" />
+          <placement placement="1" quadOffset="2" offsetUnits="MM" xOffset="0" yOffset="-4" distUnits="MM" dist="4" overlapHandling="PreventOverlap" />
+          <rendering scaleVisibility="1" scaleMin="0" scaleMax="10001" />
+        </settings>
+      </labeling>
+    </maplayer>
+    <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
+      <id>error_gem_dsm_m_srb_c38f6644</id>
+      <datasource>./data/obstacles/serbia/all_obstacles.geojson</datasource>
+      <layername>GEM-15 DSM minus obstacle base</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <renderer-v2 type="graduatedSymbol" attr="error_gem_dsm_m" graduatedMethod="GraduatedColor" symbollevels="0" enableorderby="0" forceraster="0">
+        <ranges>
+          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (GEM-15 DSM well below obstacle base)" render="true" uuid="{04e7aa85-c033-4dfa-aeb3-73ee9a784822}" />
+          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{f260505e-7ed3-416a-812e-819f3b987249}" />
+          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{09f2dbcd-0637-477b-beee-5933896a089b}" />
+          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{0f0be34b-3ea7-47b8-bfac-b478693c3c56}" />
+          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{f1198495-6763-4ed1-812e-9599a3baa51f}" />
+          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (GEM-15 DSM well above obstacle base)" render="true" uuid="{0ca0b8b0-1611-4f0b-891d-305f5165c4a2}" />
+        </ranges>
+        <symbols>
+          <symbol type="marker" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#b2182b" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="1" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#ef8a62" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="2" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#fddbc7" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="3" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#d1e5f0" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="4" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#67a9cf" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="5" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#2166ac" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+        </symbols>
+      </renderer-v2>
+      <labeling type="simple">
+        <settings>
+          <text-style fieldName="&quot;id&quot; || char(10) || 'GEM-15 DSM − base: ' || round(&quot;error_gem_dsm_m&quot;, 1) || ' m'" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="8" fontSizeUnit="Point" textColor="0,0,0,255" textOpacity="1" multilineHeight="1">
+            <text-buffer bufferDraw="1" bufferSize="1" bufferSizeUnit="MM" bufferColor="255,255,255,255" bufferOpacity="1" bufferNoFill="0" />
+          </text-style>
+          <shadow shadowDraw="1" shadowUnder="0" shadowOffsetAngle="135" shadowOffsetDist="1" shadowOffsetGlobal="1" shadowOffsetUnit="MM" shadowRadius="1.5" shadowRadiusUnit="MM" shadowRadiusAlphaOnly="0" shadowOpacity="0.7" shadowColor="0,0,0,255" shadowScale="100" />
+          <placement placement="1" quadOffset="2" offsetUnits="MM" xOffset="0" yOffset="-4" distUnits="MM" dist="4" overlapHandling="PreventOverlap" />
+          <rendering scaleVisibility="1" scaleMin="0" scaleMax="10001" />
+        </settings>
+      </labeling>
+    </maplayer>
+    <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
+      <id>error_gem_dtm_m_srb_85f2f3b4</id>
+      <datasource>./data/obstacles/serbia/all_obstacles.geojson</datasource>
+      <layername>GEM-15 DTM minus obstacle base</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <renderer-v2 type="graduatedSymbol" attr="error_gem_dtm_m" graduatedMethod="GraduatedColor" symbollevels="0" enableorderby="0" forceraster="0">
+        <ranges>
+          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (GEM-15 DTM well below obstacle base)" render="true" uuid="{fdb43353-de16-4461-9295-a45c8510a498}" />
+          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{a2fa34d2-434a-49eb-ac45-be6cc6fc7e34}" />
+          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{48e5fc88-5d3d-4e18-ad8b-9b0e45486c96}" />
+          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{c2cd14f2-21c0-4084-8e5f-1821cce2d8f4}" />
+          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{167d8660-3ab0-4a58-99f7-9106661bbe5a}" />
+          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (GEM-15 DTM well above obstacle base)" render="true" uuid="{ba3fe84f-056c-4a33-bc77-4447180ae54b}" />
+        </ranges>
+        <symbols>
+          <symbol type="marker" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#b2182b" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="1" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#ef8a62" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="2" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#fddbc7" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="3" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#d1e5f0" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="4" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#67a9cf" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+          <symbol type="marker" name="5" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleMarker" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="name" value="circle" />
+                <Option type="QString" name="color" value="#2166ac" />
+                <Option type="QString" name="outline_color" value="#404040" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.2" />
+                <Option type="QString" name="size" value="2.8" />
+                <Option type="QString" name="size_unit" value="MM" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="horizontal_anchor_point" value="1" />
+                <Option type="QString" name="vertical_anchor_point" value="1" />
+              </Option>
+            </layer>
+          </symbol>
+        </symbols>
+      </renderer-v2>
+      <labeling type="simple">
+        <settings>
+          <text-style fieldName="&quot;id&quot; || char(10) || 'GEM-15 DTM − base: ' || round(&quot;error_gem_dtm_m&quot;, 1) || ' m'" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="8" fontSizeUnit="Point" textColor="0,0,0,255" textOpacity="1" multilineHeight="1">
+            <text-buffer bufferDraw="1" bufferSize="1" bufferSizeUnit="MM" bufferColor="255,255,255,255" bufferOpacity="1" bufferNoFill="0" />
+          </text-style>
+          <shadow shadowDraw="1" shadowUnder="0" shadowOffsetAngle="135" shadowOffsetDist="1" shadowOffsetGlobal="1" shadowOffsetUnit="MM" shadowRadius="1.5" shadowRadiusUnit="MM" shadowRadiusAlphaOnly="0" shadowOpacity="0.7" shadowColor="0,0,0,255" shadowScale="100" />
+          <placement placement="1" quadOffset="2" offsetUnits="MM" xOffset="0" yOffset="-4" distUnits="MM" dist="4" overlapHandling="PreventOverlap" />
+          <rendering scaleVisibility="1" scaleMin="0" scaleMax="10001" />
+        </settings>
+      </labeling>
+    </maplayer>
+    <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
+      <id>ad210_diff_srb_8479be3a</id>
       <datasource>./data/obstacles/serbia/ad210_dem_diff.geojson</datasource>
       <layername>Aerodrome obstacles (AD 2.10), CopDEM minus base</layername>
       <provider encoding="UTF-8">ogr</provider>
@@ -71,12 +818,12 @@
       </srs>
       <renderer-v2 type="graduatedSymbol" attr="error_single_m" graduatedMethod="GraduatedColor" symbollevels="0" enableorderby="0" forceraster="0">
         <ranges>
-          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (CopDEM well below obstacle base)" render="true" uuid="{852fa29e-7e59-4cad-8e46-6033e4e7f5af}" />
-          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{a2d7c22e-045e-44df-94c0-0fc78c4b396c}" />
-          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{d22262ad-5756-462e-a9c5-4cba008db797}" />
-          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{9ecb0fe5-e79f-42e6-8773-874e491655b4}" />
-          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{b030d952-6925-419f-b870-5e6aef32176c}" />
-          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (CopDEM well above obstacle base)" render="true" uuid="{a638c310-81e0-402c-89f1-1389dd1abc28}" />
+          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (CopDEM well below obstacle base)" render="true" uuid="{a3932d0d-95b5-4fc3-a784-a133d72801b6}" />
+          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{31094073-574f-48f6-b03b-e846370863e3}" />
+          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{68077a46-a1b0-4815-bb2b-372f6a3524ea}" />
+          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{87112714-e594-416e-b707-c252f6fa5379}" />
+          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{26577351-9eb3-47b4-ade2-7fbad8dcd266}" />
+          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (CopDEM well above obstacle base)" render="true" uuid="{98ebd6fe-c4af-4b7b-9e7a-e3b762b45e69}" />
         </ranges>
         <symbols>
           <symbol type="marker" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
@@ -189,9 +936,9 @@
       </labeling>
     </maplayer>
     <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
-      <id>obstacles_diff_srb_84e44be4</id>
+      <id>obstacles_diff_srb_b8903cd0</id>
       <datasource>./data/obstacles/serbia/obstacles_dem_diff.geojson</datasource>
-      <layername>CopDEM minus obstacle base</layername>
+      <layername>En-route obstacles (ENR 5.4), CopDEM minus base</layername>
       <provider encoding="UTF-8">ogr</provider>
       <srs>
         <spatialrefsys>
@@ -207,12 +954,12 @@
       </srs>
       <renderer-v2 type="graduatedSymbol" attr="error_single_m" graduatedMethod="GraduatedColor" symbollevels="0" enableorderby="0" forceraster="0">
         <ranges>
-          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (CopDEM well below obstacle base)" render="true" uuid="{11eb4c58-8fd5-40e1-96e6-a3e37dff38bf}" />
-          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{f0b29299-3d05-4f1d-9576-7aaf8707a673}" />
-          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{cd49164c-0704-4e32-b240-69338e19a4d0}" />
-          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{adabcfeb-bcd8-4127-aa7b-92fd1cb9dc86}" />
-          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{cefee2f8-34c1-41a0-805e-b3db93e5d8b8}" />
-          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (CopDEM well above obstacle base)" render="true" uuid="{2001bee7-492e-4d15-a881-e6c01ec98996}" />
+          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (CopDEM well below obstacle base)" render="true" uuid="{51d76a53-86aa-481f-81e7-0e5bee956592}" />
+          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{37b1758f-80aa-44cd-889d-5bf865ff4118}" />
+          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{5ff8deba-c97d-4ecf-bf41-22f94d9db9a2}" />
+          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{ff13439b-356b-4613-974b-2b18b6ecb53d}" />
+          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{d5672bf5-e42c-40b8-882e-138f38727750}" />
+          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (CopDEM well above obstacle base)" render="true" uuid="{7a7e386b-0793-460a-8d80-2280fbb97856}" />
         </ranges>
         <symbols>
           <symbol type="marker" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
@@ -315,16 +1062,17 @@
       </renderer-v2>
       <labeling type="simple">
         <settings>
-          <text-style fieldName="'CopDEM − base: ' || round(&quot;error_single_m&quot;, 1) || ' m'" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="8" fontSizeUnit="Point" textColor="0,0,0,255" textOpacity="1" multilineHeight="1">
+          <text-style fieldName="&quot;id&quot; || char(10) || 'CopDEM − base: ' || round(&quot;error_single_m&quot;, 1) || ' m'" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="8" fontSizeUnit="Point" textColor="0,0,0,255" textOpacity="1" multilineHeight="1">
             <text-buffer bufferDraw="1" bufferSize="1" bufferSizeUnit="MM" bufferColor="255,255,255,255" bufferOpacity="1" bufferNoFill="0" />
           </text-style>
           <shadow shadowDraw="1" shadowUnder="0" shadowOffsetAngle="135" shadowOffsetDist="1" shadowOffsetGlobal="1" shadowOffsetUnit="MM" shadowRadius="1.5" shadowRadiusUnit="MM" shadowRadiusAlphaOnly="0" shadowOpacity="0.7" shadowColor="0,0,0,255" shadowScale="100" />
           <placement placement="1" quadOffset="2" offsetUnits="MM" xOffset="0" yOffset="-4" distUnits="MM" dist="4" overlapHandling="PreventOverlap" />
+          <rendering scaleVisibility="1" scaleMin="0" scaleMax="10001" />
         </settings>
       </labeling>
     </maplayer>
     <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
-      <id>obstacles_points_srb_1e361800</id>
+      <id>obstacles_points_srb_da065f88</id>
       <datasource>./data/obstacles/serbia/obstacles_simple_points.geojson</datasource>
       <layername>Obstacles (simple points)</layername>
       <provider encoding="UTF-8">ogr</provider>
@@ -369,74 +1117,8 @@
         </settings>
       </labeling>
     </maplayer>
-    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>egm96_undulation_srb_22f77799</id>
-      <datasource>./data/egm96_egm2008_undulation_serbia.tif</datasource>
-      <layername>EGM96 vs EGM2008 undulation correction (m)</layername>
-      <provider encoding="UTF-8">gdal</provider>
-      <srs>
-        <spatialrefsys>
-          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
-          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
-          <srid>4326</srid>
-          <authid>EPSG:4326</authid>
-          <description>WGS 84</description>
-          <projectionacronym>longlat</projectionacronym>
-          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
-          <geographicflag>true</geographicflag>
-        </spatialrefsys>
-      </srs>
-      <pipe>
-        <rasterrenderer type="singlebandpseudocolor" band="1" opacity="1" alphaBand="-1" classificationMin="-2.8350188732147217" classificationMax="0.9881274104118347">
-          <rastershader>
-            <colorrampshader colorRampType="INTERPOLATED" clip="0">
-              <item value="-2.8350" label="-2.84 m" color="#2166ac" alpha="255" />
-              <item value="-0.9234" label="-0.92 m" color="#f7f7f7" alpha="255" />
-              <item value="0.9881" label="0.99 m" color="#b2182b" alpha="255" />
-            </colorrampshader>
-          </rastershader>
-        </rasterrenderer>
-        <brightnesscontrast brightness="0" contrast="0" />
-        <huesaturation saturation="0" grayscaleMode="0" />
-        <rasterresampler />
-      </pipe>
-    </maplayer>
-    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>dem_egm96_srb_81296d87</id>
-      <datasource>./data/dem_mosaic_serbia_egm96.tif</datasource>
-      <layername>CopDEM, recalculated to EGM96</layername>
-      <provider encoding="UTF-8">gdal</provider>
-      <srs>
-        <spatialrefsys>
-          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
-          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
-          <srid>4326</srid>
-          <authid>EPSG:4326</authid>
-          <description>WGS 84</description>
-          <projectionacronym>longlat</projectionacronym>
-          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
-          <geographicflag>true</geographicflag>
-        </spatialrefsys>
-      </srs>
-      <pipe>
-        <rasterrenderer type="singlebandpseudocolor" band="1" opacity="1" alphaBand="-1" classificationMin="-8.628708839416504" classificationMax="2700.114990234375">
-          <rastershader>
-            <colorrampshader colorRampType="INTERPOLATED" clip="0">
-              <item value="-8.63" label="-9 m" color="#3288bd" alpha="255" />
-              <item value="668.56" label="669 m" color="#abdda4" alpha="255" />
-              <item value="1345.74" label="1346 m" color="#ffffbf" alpha="255" />
-              <item value="2022.93" label="2023 m" color="#fdae61" alpha="255" />
-              <item value="2700.11" label="2700 m" color="#d53e4f" alpha="255" />
-            </colorrampshader>
-          </rastershader>
-        </rasterrenderer>
-        <brightnesscontrast brightness="0" contrast="0" />
-        <huesaturation saturation="0" grayscaleMode="0" />
-        <rasterresampler />
-      </pipe>
-    </maplayer>
-    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>dem_mosaic_srb_12f3d45a</id>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0" minScale="100000000.0" maxScale="0">
+      <id>dem_mosaic_srb_f29a3ddc</id>
       <datasource>./data/dem_mosaic_serbia.vrt</datasource>
       <layername>CopDEM, EGM2008</layername>
       <provider encoding="UTF-8">gdal</provider>
@@ -469,8 +1151,174 @@
         <rasterresampler />
       </pipe>
     </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0" minScale="100000000.0" maxScale="0">
+      <id>dem_egm96_srb_c1e1b4e9</id>
+      <datasource>./data/dem_mosaic_serbia_egm96.tif</datasource>
+      <layername>CopDEM, recalculated to EGM96</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandpseudocolor" band="1" opacity="1" alphaBand="-1" classificationMin="-6.41288948059082" classificationMax="2709.880615234375">
+          <rastershader>
+            <colorrampshader colorRampType="INTERPOLATED" clip="0">
+              <item value="-6.41" label="-6 m" color="#3288bd" alpha="255" />
+              <item value="672.66" label="673 m" color="#abdda4" alpha="255" />
+              <item value="1351.73" label="1352 m" color="#ffffbf" alpha="255" />
+              <item value="2030.81" label="2031 m" color="#fdae61" alpha="255" />
+              <item value="2709.88" label="2710 m" color="#d53e4f" alpha="255" />
+            </colorrampshader>
+          </rastershader>
+        </rasterrenderer>
+        <brightnesscontrast brightness="0" contrast="0" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler />
+      </pipe>
+    </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>esri_places_srb_92507b7f</id>
+      <id>egm96_undulation_srb_48c4d692</id>
+      <datasource>./data/egm96_egm2008_undulation_serbia.tif</datasource>
+      <layername>EGM96 vs EGM2008 undulation correction (m)</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandpseudocolor" band="1" opacity="1" alphaBand="-1" classificationMin="-2.8350188732147217" classificationMax="0.9881274104118347">
+          <rastershader>
+            <colorrampshader colorRampType="INTERPOLATED" clip="0">
+              <item value="-2.8350" label="-2.84 m" color="#2166ac" alpha="255" />
+              <item value="-0.9234" label="-0.92 m" color="#f7f7f7" alpha="255" />
+              <item value="0.9881" label="0.99 m" color="#b2182b" alpha="255" />
+            </colorrampshader>
+          </rastershader>
+        </rasterrenderer>
+        <brightnesscontrast brightness="0" contrast="0" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler />
+      </pipe>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="1" minScale="250000" maxScale="0">
+      <id>srtm_srb_0495b624</id>
+      <datasource>./data/refdem/serbia_srtm.vrt</datasource>
+      <layername>SRTM GL1 v3 (heights on EGM96; remote, 1:250 000 and closer)</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandpseudocolor" band="1" opacity="1" alphaBand="-1" classificationMin="-6.41288948059082" classificationMax="2709.880615234375">
+          <rastershader>
+            <colorrampshader colorRampType="INTERPOLATED" clip="0">
+              <item value="-6.41" label="-6 m" color="#3288bd" alpha="255" />
+              <item value="672.66" label="673 m" color="#abdda4" alpha="255" />
+              <item value="1351.73" label="1352 m" color="#ffffbf" alpha="255" />
+              <item value="2030.81" label="2031 m" color="#fdae61" alpha="255" />
+              <item value="2709.88" label="2710 m" color="#d53e4f" alpha="255" />
+            </colorrampshader>
+          </rastershader>
+        </rasterrenderer>
+        <brightnesscontrast brightness="0" contrast="0" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler />
+      </pipe>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="1" minScale="250000" maxScale="0">
+      <id>gem_dsm_srb_23b151d6</id>
+      <datasource>./data/refdem/serbia_gem_dsm.vrt</datasource>
+      <layername>GEM-15 DSM (EGM2008; remote, 1:250 000 and closer)</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <proj4>+proj=utm +zone=34 +datum=WGS84 +units=m +no_defs</proj4>
+          <srid>32634</srid>
+          <authid>EPSG:32634</authid>
+          <description>WGS 84 / UTM zone 34N</description>
+          <projectionacronym>utm</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>false</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandpseudocolor" band="1" opacity="1" alphaBand="-1" classificationMin="-6.41288948059082" classificationMax="2709.880615234375">
+          <rastershader>
+            <colorrampshader colorRampType="INTERPOLATED" clip="0">
+              <item value="-6.41" label="-6 m" color="#3288bd" alpha="255" />
+              <item value="672.66" label="673 m" color="#abdda4" alpha="255" />
+              <item value="1351.73" label="1352 m" color="#ffffbf" alpha="255" />
+              <item value="2030.81" label="2031 m" color="#fdae61" alpha="255" />
+              <item value="2709.88" label="2710 m" color="#d53e4f" alpha="255" />
+            </colorrampshader>
+          </rastershader>
+        </rasterrenderer>
+        <brightnesscontrast brightness="0" contrast="0" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler />
+      </pipe>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="1" minScale="250000" maxScale="0">
+      <id>gem_dtm_srb_8f174baa</id>
+      <datasource>./data/refdem/serbia_gem_dtm.vrt</datasource>
+      <layername>GEM-15 DTM (EGM2008; remote, 1:250 000 and closer)</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <proj4>+proj=utm +zone=34 +datum=WGS84 +units=m +no_defs</proj4>
+          <srid>32634</srid>
+          <authid>EPSG:32634</authid>
+          <description>WGS 84 / UTM zone 34N</description>
+          <projectionacronym>utm</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>false</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandpseudocolor" band="1" opacity="1" alphaBand="-1" classificationMin="-6.41288948059082" classificationMax="2709.880615234375">
+          <rastershader>
+            <colorrampshader colorRampType="INTERPOLATED" clip="0">
+              <item value="-6.41" label="-6 m" color="#3288bd" alpha="255" />
+              <item value="672.66" label="673 m" color="#abdda4" alpha="255" />
+              <item value="1351.73" label="1352 m" color="#ffffbf" alpha="255" />
+              <item value="2030.81" label="2031 m" color="#fdae61" alpha="255" />
+              <item value="2709.88" label="2710 m" color="#d53e4f" alpha="255" />
+            </colorrampshader>
+          </rastershader>
+        </rasterrenderer>
+        <brightnesscontrast brightness="0" contrast="0" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler />
+      </pipe>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>esri_places_srb_792358ec</id>
       <datasource>crs=EPSG:3857&amp;format&amp;type=xyz&amp;url=https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D&amp;zmax=19&amp;zmin=0</datasource>
       <layername>ESRI Boundaries and Places (overlay)</layername>
       <provider encoding="UTF-8">wms</provider>
@@ -491,7 +1339,7 @@
       </pipe>
     </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>esri_ortho_srb_90cd992e</id>
+      <id>esri_ortho_srb_661350b3</id>
       <datasource>crs=EPSG:3857&amp;format&amp;type=xyz&amp;url=https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D&amp;zmax=19&amp;zmin=0</datasource>
       <layername>ESRI Satellite (ArcGIS/World_Imagery, background)</layername>
       <provider encoding="UTF-8">wms</provider>

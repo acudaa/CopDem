@@ -246,6 +246,24 @@ countries. Montenegro-specific: Tivat's Area 2 rows all lack HGT, so Tivat
 is compared on Area 3 only (88 fences and the ATC tower, all at the runway
 ends and apron); Podgorica has both Area 2 and Area 3.
 
+## Major discrepancies and the reorganised report (since 2026-12-10)
+
+The report now analyses ENR 5.4 and AD 2.10 together. Section 5 examines
+the 17 obstacles with |discrepancy| > 10 m, and Annex D compares SRTM and
+GEM-15. See [serbia.md](serbia.md#one-obstacle-set-major-discrepancies-other-dems-since-2026-12-10)
+for the structure, evidence and QGIS layout. The "QGIS project" section above
+describes the earlier layer stack.
+
+| Case | Likely cause | Confidence |
+|---|---|---|
+| Krnovo wind farm, 8 turbines +10.5 to +16.9 m | The whole farm reads ≈ +10 m (26 of 26, none below +7 m), in SRTM (2000), CopDEM and GEM-15 (2022–24) alike. Unedited TanDEM-X cells. The published ELEV is likely systematically low; the pads cut after 2014 (farm in service 2017) may add to the spread. HGT 454 ft fits the GE 2.75-103 tip height (85 m hub + 51.5 m blade) | Moderate |
+| Podgorica Area 2c, 9 poles −10.2 to −12.3 m | All 29 Area 2c poles read low in CopDEM (the 9 major ones in every DEM), while the 11 other Area 2c obstacles agree within 1.7 m. With ELEV and the GEM-15 ground the poles would be 35–46 m tall, against a published 28–36 m: HGT understated (or ELEV overstated) for that set | High for the ground; which value is wrong: unknown |
+
+Possible earthworks at Krnovo were weighed and judged secondary: cut depths
+would vary from pad to pad, but the farm offset has the same spread as
+Možura, and GEM-15 sees the ground as high as CopDEM does. GEM-15 has no
+per-cell acquisition date, so that last point is not conclusive.
+
 ## Parked: Romania
 
 Romania was the original next-country target before Montenegro. Its

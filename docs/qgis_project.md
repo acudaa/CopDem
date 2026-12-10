@@ -78,6 +78,13 @@ not a data problem. Please report back what you see; the generator script
 is easy to adjust once we know which pattern your QGIS version actually
 wants, and it can then be regenerated correctly for good.
 
+## Serbia and Montenegro: grouped layers (since 2026-12-10)
+
+`copdem_serbia.qgs` and `copdem_montenegro.qgs` are generated with layer
+groups (Major discrepancies, All obstacles, Obstacles by source, Elevation
+models, Basemaps); see [serbia.md](serbia.md#one-obstacle-set-major-discrepancies-other-dems-since-2026-12-10).
+The rest of this file is about the Austria project.
+
 ## Layers included
 
 | Layer | Source | Symbology |

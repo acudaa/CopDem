@@ -142,7 +142,10 @@ Kosovo, outside the obstacle area. At the obstacle points it is −1.13 to
 | DEM comparison | `data/obstacles/serbia/obstacles_dem_diff.{csv,geojson}` |
 | HTML report | `reports/obstacles_dem_diff_analysis_serbia.html` |
 | Word report | `reports/word/CopDem_Serbia_Obstacle_Analysis.docx` |
-| QGIS project | `copdem_serbia.qgs` (same layer stack as Montenegro's) |
+| All obstacles (ENR 5.4 + AD 2.10, with SRTM and GEM-15) | `data/obstacles/serbia/all_obstacles.{csv,geojson}` |
+| Major discrepancies, their contours | `data/obstacles/serbia/major_discrepancies.{csv,geojson}`, `major_contours.geojson` |
+| Remote SRTM / GEM-15 mosaics | `data/refdem/serbia_{srtm,gem_dsm,gem_dtm}.vrt` |
+| QGIS project | `copdem_serbia.qgs` (same layer groups as Montenegro's) |
 
 ## Word report (`pipeline/word_report_enr54.py`)
 
@@ -282,6 +285,103 @@ its six classes, obstacle points in the intended grey #606060).
 Text of the Word reports: the hand edit of 2026-12-09 only resized figures
 (no text change), so the template keeps its text and carries those widths
 in `Country.fig_widths_in`.
+
+## One obstacle set, major discrepancies, other DEMs (since 2026-12-10)
+
+The Serbia and Montenegro reports were reorganised on 2026-12-10. The
+"Word report" and "Aerodrome obstacles" sections above describe the earlier
+layout; where they differ, this section is current.
+
+**One obstacle set.** ENR 5.4 and AD 2.10 obstacles are analysed together
+(`pipeline/obstacles_all.py` → `data/obstacles/<country>/all_obstacles.{csv,geojson}`,
+with `source`, `aerodrome` and `area` columns). The merge fails if an AD 2.10
+obstacle lies within 50 m of an ENR 5.4 one (no obstacle counted twice; AD
+cross-references to ENR 5.4 are already excluded by the AD parser). The
+report's structure is now:
+
+- 1 Scope: both sources, a table of obstacles per source, one uncertainty
+  table with three columns (CopDEM, ENR 5.4 Area 1, AD 2.10 Areas 2/3);
+- 2 Method; 3 Results: summary by source and aerodrome, country map,
+  aerodrome maps, histogram, by-site (wind farm, aerodrome area, other
+  ENR 5.4) and by-type tables and dot plots. Types with n < 3 share one
+  "Other types" row;
+- 4 Analysis and Summary;
+- **5 Major discrepancies** (|discrepancy| > 5 m in Serbia, 10 m in
+  Montenegro: `major_discrepancies.THRESHOLD_M`, above each country's
+  overall LE90): two evidence tables, then one subsection per case with the
+  interpretation, its confidence, and a zoomed map per obstacle;
+- Annexes A–C as before (C now has 14 steps), and **Annex D**, the comparison
+  with SRTM GL1 and Google GEM-15.
+
+**Evidence per major discrepancy** (`pipeline/major_discrepancies.py`):
+reads the official CopDEM 1° tile at its native 1″ grid and its HEM, EDM and
+FLM layers from the AWS bucket (code lists: Copernicus DEM Product Handbook
+and the Earth Engine GLO-30 catalogue). It records the value, the quality
+codes and slope (Horn) at the obstacle, the CopDEM range within 30 m, and
+the distance to the nearest CopDEM and GEM-15 DTM cell within ±1 m of the
+published base (300 m search). HEM nodata (−32767, a filled cell) is shown
+as "–" in the report.
+
+**Interpretations** are the only judgement in the reports. They are written
+per case in `pipeline/major_discrepancy_notes.py`, after looking at the
+evidence and the zoomed maps. Every number in that text comes from the data
+at build time, and `check()` stops the build if the set of major
+discrepancies changes and a case is missing. Each case states its
+confidence and, where the elevation data cannot decide, says so.
+
+| Case (Serbia) | Likely cause | Confidence |
+|---|---|---|
+| LY_OBST_0017 Ovčar vrh antenna, +46.2 m | Published ELEV/HGT don't describe the ground at the coordinate; all four DEMs agree, ground at base height 92 m away | High that CopDEM is not the cause; which published value is wrong: unknown |
+| LYBE_OB2B_0006 water tower, −33.5 m | HGT (or ELEV) inconsistent with the ground; GEM-15 p95 shows a structure ≈ 37 m above its DTM | High for the ground; moderate that HGT is at fault |
+| LY_OBST_0002 Ada Bridge pylon, +21.7 m | CopDEM/GEM DSM read the bridge deck; SRTM (2000, before the bridge) and GEM DTM agree with the base | High |
+| LY_OBST_0012 Kostolac, LY_OBST_0006 TENT A | Plant buildings in the surface models; TENT A cell is a GMTED2010 void fill (EDM 2 / FLM 6) | High |
+| LYVR_OB2B_0001–0003 Vršac | Buildings in the surface models; DTM and SRTM agree with the bases | High |
+| LY_OBST_0015 Subotica antenna, +5.6 m | Trees in the compound; residual 2–4 m within stated uncertainties | Moderate |
+
+**Zoomed maps** (`pipeline/render_zoom_figures.py`, QGIS's Python): 400 m ×
+400 m on ESRI World Imagery, CopDEM contours from the native tile (resampled
+bilinearly to 5 m only to smooth the lines; interval 1–20 m, chosen so a map
+has at most 15 lines), the obstacle in red/blue, other obstacles yellow.
+The `zoom` step also merges the contours into
+`data/obstacles/<country>/major_contours.geojson` for the QGIS project.
+Qt 6 needs fully qualified enums (`QPainter.RenderHint.Antialiasing`).
+The contour layer must stay referenced in Python while rendering:
+`QgsMapSettings` does not own layers, and it silently drew none.
+
+**Annex D, other DEMs** (`pipeline/reference_dems.py`, columns in
+`all_obstacles.csv`). Both are read remotely as COG windows, bilinear between
+cell centres, without resampling:
+
+- **SRTM GL1 v3**, OpenTopography public bucket
+  (`opentopography.s3.sdsc.edu/raster/SRTM_GL1/SRTM_GL1_srtm/N44E020.tif`),
+  EGM96 heights → EGM2008. Acquired 11–22 Feb 2000. Over the Serbian wind
+  farms SRTM reads ≈ 3 m below CopDEM and GEM-15 with a small spread, i.e. a
+  regional SRTM offset. The report states this.
+- **Google GEM-15 v1.1** (experimental), `gs://climate-and-sustainability/gem-15_v1.1.0/p{lat10}_p{lon10}/w{lon}s{lat}/{dsm|dtm}/zall/mosaic.tif`,
+  15 m, UTM 34N for every cell used here, EGM2008. DSM band 1 = mean of the
+  native DSM in the cell, 2/3/4 = p5/p50/p95, 5 = std. The DTM is a
+  machine-learning model (trained on US 3DEP lidar). Producer accuracy:
+  DSM RMSE 4.45 m and DTM ≈ 1.9–2.2 m against aerial lidar. Licence CC BY 4.0, attribution
+  "This dataset is produced by Google"; citation Batchu et al. (2026),
+  EarthArXiv doi:10.31223/X55N75. Not fully independent of CopDEM: native
+  heights more than 50 m from GLO-30 are discarded when the grid is built.
+  At 60 of 208 Serbian obstacles DSM = DTM with no spread (no surface detail).
+
+**QGIS projects** are regenerated by the `qgis` step (this overwrites edits
+made in QGIS; the previous files are in git history). Layer groups:
+Major discrepancies (diamonds, ID and value always labelled; CopDEM contours
+from 1:50 000), All obstacles (CopDEM, SRTM, GEM-15 DSM and DTM minus base;
+labels from 1:10 000), Obstacles by source (ENR 5.4, AD 2.10, simple points;
+off), Elevation models (CopDEM, EGM96 version, undulation, and remote VRT
+mosaics of SRTM and GEM-15 in `data/refdem/`, drawn from 1:250 000 inwards;
+off), Basemaps. The contour labels are not label obstacles
+(`<rendering obstacle="0">`); otherwise QGIS dropped the major-discrepancy
+labels between the dense lines.
+
+**Pipeline steps** added to `run_enr54.py`: `combine`, `refdems`, `major`,
+`zoom` (between `ad210` and `qgis`). The `figure` step now draws the
+country map from `all_obstacles.geojson`. The HTML reports are unchanged
+(ENR 5.4 only) until asked otherwise.
 
 ## Code reuse (what was parameterized, not copied)
 

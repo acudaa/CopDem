@@ -7,7 +7,13 @@ re-implements a step. Run from the repo root:
     python pipeline/run_serbia.py               # all steps
     python pipeline/run_montenegro.py extract   # from a given step onward
 
-Steps: ingest, dem, vrt, extract, geojson, undulation, report, tiles, ad210, qgis, figure, word.
+Steps: ingest, dem, vrt, extract, geojson, undulation, report, tiles, ad210, combine,
+refdems, major, zoom, qgis, figure, word.
+combine merges ENR 5.4 and AD 2.10 into one obstacle set (obstacles_all.py);
+refdems samples SRTM and GEM-15 at every obstacle and builds their remote
+mosaics (reference_dems.py); major diagnoses the major discrepancies
+(major_discrepancies.py); zoom renders one zoomed map per major discrepancy
+(render_zoom_figures.py, QGIS's Python) and merges their contours.
 ad210 adds the aerodrome obstacles (eAIP AD 2.10, obstacles_ad210.py): parse,
 sample CopDEM, GeoJSON, tile metadata. The figure step renders the Word
 report's maps (whole country, and one per aerodrome) from copdem_<country>.qgs and
@@ -93,23 +99,59 @@ class Pipeline:
         export_geojson.csv_to_geojson(p["diff_csv"], p["diff_geojson"])
         copdem_tile_metadata.build(p["points_csv"], p["tiles_csv"])
 
+    def combine(self):
+        import obstacles_all
+        obstacles_all.build(self.slug)
+
+    def refdems(self):
+        import reference_dems
+        reference_dems.run(self.slug)
+        reference_dems.build_vrts(self.slug)
+
+    def major(self):
+        import major_discrepancies
+        major_discrepancies.run(self.slug)
+
+    def zoom(self):
+        """Zoomed map per major discrepancy (needs QGIS's Python), then one
+        GeoJSON of their contours for the QGIS project."""
+        import major_discrepancies
+        import obstacles_all
+        launcher = os.environ.get("QGIS_PYTHON", r"C:\OSGeo4W\bin\python-qgis.bat")
+        script = str(Path(__file__).parent / "render_zoom_figures.py")
+        obs = DATA / "obstacles" / self.slug
+        subprocess.run([launcher, script, str(self.qgs), str(obs / "major_discrepancies.csv"),
+                        str(obstacles_all.paths(self.slug)["geojson"]), str(self.map_png.parent),
+                        self.code], check=True)
+        major_discrepancies.merge_contours(self.slug, self.code, self.map_png.parent)
+
     def qgis(self):
         import build_qgis_project_montenegro as qb
+        import major_discrepancies
         import obstacles_ad210
+        import obstacles_all
+        import reference_dems
+        obs = DATA / "obstacles" / self.slug
         qb.build_project(country=self.name, code=self.code, dem_vrt=self.dem_vrt,
                          dem_egm96_tif=self.dem_egm96_tif, undulation_tif=self.undulation_tif,
                          obstacles_geojson=self.points_geojson, diff_geojson=self.diff_geojson,
                          output_qgs=self.qgs,
-                         ad210_geojson=obstacles_ad210.paths(self.slug)["diff_geojson"])
+                         ad210_geojson=obstacles_ad210.paths(self.slug)["diff_geojson"],
+                         all_geojson=obstacles_all.paths(self.slug)["geojson"],
+                         major_geojson=obs / "major_discrepancies.geojson",
+                         contours_geojson=obs / "major_contours.geojson",
+                         ref_vrts=reference_dems.vrt_paths(self.slug),
+                         major_threshold_m=major_discrepancies.THRESHOLD_M[self.slug])
 
     def figure(self):
         """Render the QGIS map figure for the Word report (needs QGIS's Python)."""
         launcher = os.environ.get("QGIS_PYTHON", r"C:\OSGeo4W\bin\python-qgis.bat")
         self.map_png.parent.mkdir(parents=True, exist_ok=True)
         script = str(Path(__file__).parent / "render_qgis_figure.py")
-        subprocess.run([launcher, script, str(self.qgs), str(self.map_png)], check=True)
         import obstacles_ad210
-        geojson = obstacles_ad210.paths(self.slug)["diff_geojson"]
+        import obstacles_all
+        geojson = obstacles_all.paths(self.slug)["geojson"]
+        subprocess.run([launcher, script, str(self.qgs), str(self.map_png), str(geojson)], check=True)
         for icao, _ in obstacles_ad210.AERODROMES[self.slug]:
             out = self.map_png.with_name(f"{self.code}_ad210_{icao}_map.png")
             # at least 1.5 km across, so a tight cluster still shows the aerodrome
@@ -121,7 +163,7 @@ class Pipeline:
         wr.build(wr.COUNTRIES[self.slug])
 
     STEPS = ["ingest", "dem", "vrt", "extract", "geojson", "undulation", "report", "tiles",
-             "ad210", "qgis", "figure", "word"]
+             "ad210", "combine", "refdems", "major", "zoom", "qgis", "figure", "word"]
 
     def main(self, argv):
         start = self.STEPS.index(argv[1]) if len(argv) > 1 else 0

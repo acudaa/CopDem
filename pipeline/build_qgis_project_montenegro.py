@@ -10,15 +10,11 @@ Reuses the low-level, country-agnostic helpers from build_qgis_project.py
 than duplicating them — only the per-layer path/name glue and the
 Montenegro-specific extra layers are new here.
 
-Layers, foreground to background (same ordering logic as Austria — first
-XML child = top of Layers panel = drawn last/foreground):
-  1. DEM vs obstacle base - difference (graduated, diverging)
-  2. Obstacles (simple points)
-  3. EGM96 vs EGM2008 undulation correction (new for Montenegro - see
-     build_egm96_undulation_raster.py / docs/montenegro.md)
-  4. CopDEM recalculated to EGM96 (new for Montenegro, same source)
-  5. Copernicus DEM GLO-30 mosaic (native EGM2008)
-  6. VHR background — ESRI World Imagery (Esri/ArcGIS Online XYZ tiles).
+Layers are in groups (build_project's docstring lists them): major
+discrepancies, all obstacles with each DEM's discrepancy, obstacles by
+source, elevation models (CopDEM, EGM96 version, undulation, SRTM and
+GEM-15), basemaps. Used for Serbia too (run_enr54.py).
+VHR background — ESRI World Imagery (Esri/ArcGIS Online XYZ tiles).
      NOT basemap.at (Austria-only, national) — used here because it's the
      SAME source the user already migrated Austria's live project to (see
      copdem_austria.qgs's "ESRI Satellite (ArcGIS/World_Imagery)" layer),
@@ -76,15 +72,22 @@ WEBMERCATOR_SRS_XML = """<spatialrefsys>
 </spatialrefsys>"""
 
 
-def _build_dem_layer(layer_id, vrt_path, layer_name):
-    vmin, vmax = _dem_range(vrt_path)
-    maplayer = ET.Element("maplayer", type="raster", hasScaleBasedVisibilityFlag="0")
+def _build_dem_layer(layer_id, vrt_path, layer_name, vrange=None, srs_xml=None, min_scale=None):
+    """Elevation raster with the terrain ramp. vrange: (min, max) to share one
+    colour scale between DEMs (and to avoid reading a remote mosaic just for
+    its range); srs_xml: the layer CRS if not WGS84; min_scale: draw only at
+    1:min_scale and closer (remote mosaics - a country-wide view would pull
+    every tile)."""
+    vmin, vmax = vrange or _dem_range(vrt_path)
+    maplayer = ET.Element("maplayer", type="raster",
+                          hasScaleBasedVisibilityFlag="1" if min_scale else "0",
+                          minScale=str(min_scale or 1e8), maxScale="0")
     ET.SubElement(maplayer, "id").text = layer_id
     ET.SubElement(maplayer, "datasource").text = f"./{vrt_path.relative_to(ROOT_DIR).as_posix()}"
     ET.SubElement(maplayer, "layername").text = layer_name
     ET.SubElement(maplayer, "provider", encoding="UTF-8").text = "gdal"
     srs = ET.SubElement(maplayer, "srs")
-    srs.append(ET.fromstring(WGS84_SRS_XML))
+    srs.append(ET.fromstring(srs_xml or WGS84_SRS_XML))
 
     pipe = ET.SubElement(maplayer, "pipe")
     renderer = ET.SubElement(pipe, "rasterrenderer", type="singlebandpseudocolor",
@@ -167,7 +170,7 @@ def _build_points_layer(layer_id, geojson_path, layer_name, color="#606060"):
 
 
 def _build_diff_layer(layer_id, diff_geojson_path, layer_name, shape="circle", labels_on=True,
-                      labeling=None):
+                      labeling=None, attr="error_single_m", size="2.8", subject="CopDEM"):
     maplayer = ET.Element("maplayer", type="vector", hasScaleBasedVisibilityFlag="0",
                            geometry="Point", labelsEnabled="1" if labels_on else "0")
     ET.SubElement(maplayer, "id").text = layer_id
@@ -183,14 +186,14 @@ def _build_diff_layer(layer_id, diff_geojson_path, layer_name, shape="circle", l
     ranges = [
         # red = CopDEM lower than the obstacle base (underestimates),
         # blue = CopDEM higher (overestimates); swapped from blue-low on 2026-12-10
-        (-1e6, -15, "< -15 m (CopDEM well below obstacle base)", "#b2182b"),
+        (-1e6, -15, f"< -15 m ({subject} well below obstacle base)", "#b2182b"),
         (-15, -5, "-15 to -5 m", "#ef8a62"),
         (-5, 0, "-5 to 0 m", "#fddbc7"),
         (0, 5, "0 to 5 m", "#d1e5f0"),
         (5, 15, "5 to 15 m", "#67a9cf"),
-        (15, 1e6, "> 15 m (CopDEM well above obstacle base)", "#2166ac"),
+        (15, 1e6, f"> 15 m ({subject} well above obstacle base)", "#2166ac"),
     ]
-    renderer = ET.SubElement(maplayer, "renderer-v2", type="graduatedSymbol", attr="error_single_m",
+    renderer = ET.SubElement(maplayer, "renderer-v2", type="graduatedSymbol", attr=attr,
                               graduatedMethod="GraduatedColor", symbollevels="0",
                               enableorderby="0", forceraster="0")
     ranges_el = ET.SubElement(renderer, "ranges")
@@ -199,7 +202,7 @@ def _build_diff_layer(layer_id, diff_geojson_path, layer_name, shape="circle", l
         symbol_name = str(i)
         ET.SubElement(ranges_el, "range", lower=str(lower), upper=str(upper),
                       symbol=symbol_name, label=label, render="true", uuid=_uuid())
-        _make_marker_symbol(symbols_el, symbol_name, color, size="2.8", shape=shape)
+        _make_marker_symbol(symbols_el, symbol_name, color, size=size, shape=shape)
 
     maplayer.append(labeling if labeling is not None else _build_diff_labeling())
     return maplayer
@@ -260,51 +263,113 @@ def _build_esri_background_layer(layer_id, datasource=ESRI_XYZ_DATASOURCE,
     return maplayer
 
 
+UTM34N_SRS_XML = """<spatialrefsys>
+  <proj4>+proj=utm +zone=34 +datum=WGS84 +units=m +no_defs</proj4>
+  <srid>32634</srid>
+  <authid>EPSG:32634</authid>
+  <description>WGS 84 / UTM zone 34N</description>
+  <projectionacronym>utm</projectionacronym>
+  <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+  <geographicflag>false</geographicflag>
+</spatialrefsys>"""
+
+
+def _build_contour_layer(layer_id, geojson_path, layer_name):
+    """CopDEM contours around the major discrepancies (the lines drawn on the
+    report's zoomed maps), cyan, labelled with the height along the line."""
+    maplayer = ET.Element("maplayer", type="vector", hasScaleBasedVisibilityFlag="1",
+                          minScale="50000", maxScale="0", geometry="Line", labelsEnabled="1")
+    ET.SubElement(maplayer, "id").text = layer_id
+    ET.SubElement(maplayer, "datasource").text = f"./{geojson_path.relative_to(ROOT_DIR).as_posix()}"
+    ET.SubElement(maplayer, "layername").text = layer_name
+    ET.SubElement(maplayer, "provider", encoding="UTF-8").text = "ogr"
+    ET.SubElement(maplayer, "srs").append(ET.fromstring(WGS84_SRS_XML))
+    renderer = ET.SubElement(maplayer, "renderer-v2", type="singleSymbol", symbollevels="0",
+                             enableorderby="0", forceraster="0")
+    sym = ET.SubElement(ET.SubElement(renderer, "symbols"), "symbol", type="line", name="0",
+                        alpha="1", clip_to_extent="1", force_rhr="0")
+    lyr = ET.SubElement(sym, "layer", attrib={"class": "SimpleLine", "enabled": "1",
+                                              "locked": "0", "pass": "0"})
+    opts = ET.SubElement(lyr, "Option", type="Map")
+    for k, v in {"line_color": "0,229,238,255", "line_width": "0.3", "line_width_unit": "MM",
+                 "line_style": "solid", "capstyle": "round", "joinstyle": "round"}.items():
+        ET.SubElement(opts, "Option", type="QString", name=k, value=v)
+    labeling = ET.SubElement(maplayer, "labeling", type="simple")
+    st = ET.SubElement(labeling, "settings")
+    ts = ET.SubElement(st, "text-style", fieldName='to_string(round("elev"))', isExpression="1",
+                       fontFamily="MS Shell Dlg 2", fontSize="7", fontSizeUnit="Point",
+                       textColor="0,90,110,255", textOpacity="1", multilineHeight="1")
+    ET.SubElement(ts, "text-buffer", bufferDraw="1", bufferSize="0.7", bufferSizeUnit="MM",
+                  bufferColor="255,255,255,255", bufferOpacity="1", bufferNoFill="0")
+    # placement 3 = curved along the line
+    ET.SubElement(st, "placement", placement="3", placementFlags="10", repeatDistance="60",
+                  repeatDistanceUnits="MM", overlapHandling="PreventOverlap", priority="2")
+    # obstacle="0": the dense lines must not block the point labels (with the
+    # default, the major-discrepancy labels were dropped - checked headless)
+    ET.SubElement(st, "rendering", obstacle="0", drawLabels="1")
+    return maplayer
+
+
+def _major_labeling():
+    """Major discrepancies: ID and value at every scale (few points), placed
+    first and allowed to overlap other labels if they must."""
+    lab = _build_label_settings(
+        "\"id\" || char(10) || 'CopDEM − base: ' || round(\"error_single_m\", 1) || ' m'",
+        font_size="9", with_shadow=True, quad_offset="2", offset_mm="-5")
+    pl = lab.find("settings/placement")
+    pl.set("priority", "10"); pl.set("overlapHandling", "AllowOverlapIfRequired")
+    return lab
+
+
 def build_project(country="Montenegro", code="mne", dem_vrt=DEM_VRT, dem_egm96_tif=DEM_EGM96_TIF,
                   undulation_tif=UNDULATION_TIF, obstacles_geojson=OBSTACLES_GEOJSON,
-                  diff_geojson=DIFF_GEOJSON, output_qgs=OUTPUT_QGS, ad210_geojson=None):
-    """Defaults are Montenegro's. NOTE: copdem_montenegro.qgs is edited live
-    in QGIS - running with defaults overwrites those edits. Serbia
-    (run_serbia.py) passes its own paths/output. With ad210_geojson (and the
-    file present) the AD 2.10 aerodrome-obstacle layer goes on top; to add it
-    to an existing project without rewriting it, use add_ad210_layer()."""
-    diff_id = f"obstacles_diff_{code}_" + uuid4().hex[:8]
-    obstacles_id = f"obstacles_points_{code}_" + uuid4().hex[:8]
-    undulation_id = f"egm96_undulation_{code}_" + uuid4().hex[:8]
-    dem_egm96_id = f"dem_egm96_{code}_" + uuid4().hex[:8]
-    dem_id = f"dem_mosaic_{code}_" + uuid4().hex[:8]
-    ortho_id = f"esri_ortho_{code}_" + uuid4().hex[:8]
-    places_id = f"esri_places_{code}_" + uuid4().hex[:8]
+                  diff_geojson=DIFF_GEOJSON, output_qgs=OUTPUT_QGS, ad210_geojson=None,
+                  all_geojson=None, major_geojson=None, contours_geojson=None, ref_vrts=None,
+                  major_threshold_m=None):
+    """Write the country's QGIS project (overwrites any edits made in QGIS).
 
+    Layer tree, top to bottom (first = drawn last, on top):
+
+      Major discrepancies (|CopDEM - base| > threshold)     [on]
+        major discrepancies (large markers, ID + value always labelled)
+        CopDEM contours at the major discrepancies (1:50 000 and closer)
+      All obstacles (ENR 5.4 + AD 2.10)                       [on]
+        CopDEM minus obstacle base                            [on]
+        SRTM / GEM-15 DSM / GEM-15 DTM minus obstacle base    [off]
+      Obstacles by source                                     [off]
+        AD 2.10 aerodrome obstacles, ENR 5.4 obstacles, simple points
+      Elevation models                                        [off]
+        CopDEM (EGM2008), CopDEM to EGM96, EGM96/EGM2008 undulation,
+        SRTM GL1, GEM-15 DSM, GEM-15 DTM (remote, 1:250 000 and closer)
+      Basemaps                                                [on]
+        ESRI Boundaries and Places, ESRI World Imagery
+
+    Point labels of the obstacle layers show from 1:10 000 inwards. Same red
+    (CopDEM lower) / blue (CopDEM higher) classes on every discrepancy layer.
+    The optional inputs (all_geojson ... ref_vrts) are each left out if None."""
+    import json
+    import math
+
+    uid = lambda k: f"{k}_{code}_" + uuid4().hex[:8]
     title = f"CopDem - {country} DEM Validation"
     qgis_root = ET.Element("qgis", projectname=title, version="3.34.0")
     ET.SubElement(qgis_root, "title").text = title
     ET.SubElement(qgis_root, "homePath", path="")
 
-    # Project CRS = EPSG:3857, the ESRI basemap's native CRS (as the user set
-    # it in the live Austria/Montenegro projects). Vector/raster data stay in
-    # EPSG:4326 and are reprojected on the fly.
-    #
-    # BUG FIXED HERE: QGIS only honours <projectCrs> when the project property
-    # SpatialRefSys/ProjectionsEnabled = 1. Without it the project opens with
-    # NO CRS, on-the-fly reprojection is off, and degree-based data and the
-    # metre-based basemap are drawn in raw coordinates - i.e. "misaligned"
-    # (verified by headless render with PyQGIS: project CRS came back empty).
-    project_crs = ET.SubElement(qgis_root, "projectCrs")
-    project_crs.append(ET.fromstring(WEBMERCATOR_SRS_XML))
+    # Project CRS = EPSG:3857, the ESRI basemap's native CRS. QGIS only
+    # honours <projectCrs> with SpatialRefSys/ProjectionsEnabled = 1; without
+    # it the project opens with no CRS and the layers are misaligned.
+    ET.SubElement(qgis_root, "projectCrs").append(ET.fromstring(WEBMERCATOR_SRS_XML))
     props = ET.SubElement(qgis_root, "properties")
-    srs_props = ET.SubElement(props, "SpatialRefSys")
-    ET.SubElement(srs_props, "ProjectionsEnabled", type="int").text = "1"
+    ET.SubElement(ET.SubElement(props, "SpatialRefSys"), "ProjectionsEnabled", type="int").text = "1"
 
-    # Open zoomed to the obstacles (+ margin), in EPSG:3857 metres.
-    import json
-    with open(obstacles_geojson, encoding="utf-8") as f:
+    # Open zoomed to all obstacles (+ margin), in EPSG:3857 metres.
+    with open(all_geojson or obstacles_geojson, encoding="utf-8") as f:
         coords = [ft["geometry"]["coordinates"] for ft in json.load(f)["features"]]
     lons = [c[0] for c in coords]; lats = [c[1] for c in coords]
     margin = 0.15
 
     def _merc(lon, lat):
-        import math
         r = 6378137.0
         return r * math.radians(lon), r * math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
 
@@ -316,60 +381,102 @@ def build_project(country="Montenegro", code="mne", dem_vrt=DEM_VRT, dem_egm96_t
     for tag, val in (("xmin", x0), ("ymin", y0), ("xmax", x1), ("ymax", y1)):
         ET.SubElement(ext, tag).text = f"{val:.3f}"
     ET.SubElement(canvas, "rotation").text = "0"
-    dest = ET.SubElement(canvas, "destinationsrs")
-    dest.append(ET.fromstring(WEBMERCATOR_SRS_XML))
-
-    # Layer names follow the user's live renames in copdem_austria.qgs /
-    # copdem_montenegro.qgs. The three full-country rasters are OPAQUE and
-    # sit above the ESRI background, so they start unchecked (as the user
-    # set them in both live projects) - otherwise the background orthophoto
-    # is completely hidden on open.
-    names = {
-        diff_id: "CopDEM minus obstacle base",
-        obstacles_id: "Obstacles (simple points)",
-        undulation_id: "EGM96 vs EGM2008 undulation correction (m)",
-        dem_egm96_id: "CopDEM, recalculated to EGM96",
-        dem_id: "CopDEM, EGM2008",
-        places_id: "ESRI Boundaries and Places (overlay)",
-        ortho_id: "ESRI Satellite (ArcGIS/World_Imagery, background)",
-    }
-    layer_tree = ET.SubElement(qgis_root, "layer-tree-group")
-    ad210_id = None
-    if ad210_geojson is not None and Path(ad210_geojson).exists():
-        ad210_id = f"ad210_diff_{code}_" + uuid4().hex[:8]
-        ET.SubElement(layer_tree, "layer-tree-layer", providerKey="ogr", id=ad210_id,
-                      name=AD210_LAYER_NAME, checked="Qt::Checked", expanded="1")
-    for layer_id, provider, checked in [
-        (diff_id, "ogr", True), (obstacles_id, "ogr", True),
-        (undulation_id, "gdal", False), (dem_egm96_id, "gdal", False),
-        (dem_id, "gdal", False), (places_id, "wms", True), (ortho_id, "wms", True),
-    ]:
-        ET.SubElement(layer_tree, "layer-tree-layer", providerKey=provider, id=layer_id,
-                      name=names[layer_id],
-                      checked="Qt::Checked" if checked else "Qt::Unchecked", expanded="1")
+    ET.SubElement(canvas, "destinationsrs").append(ET.fromstring(WEBMERCATOR_SRS_XML))
 
     with __import__("rasterio").open(undulation_tif) as src:
         import numpy as np
         data = src.read(1, out_shape=(1, max(1, src.height // 10), max(1, src.width // 10)))
         u_vmin, u_vmax = float(np.nanmin(data)), float(np.nanmax(data))
+    dem_range = _dem_range(dem_vrt)
+    labels_10k = lambda attr, who: _build_label_settings(
+        f"\"id\" || char(10) || '{who} − base: ' || round(\"{attr}\", 1) || ' m'",
+        with_shadow=True, quad_offset="2", offset_mm="-4", visible_from_scale=10001)
 
+    # (group name, checked, expanded, [(id, provider, checked, maplayer element)])
+    groups = []
+    if major_geojson is not None and Path(major_geojson).exists():
+        name = "Major discrepancies" + (f" (|CopDEM − base| > {major_threshold_m:g} m)"
+                                        if major_threshold_m else "")
+        members = []
+        i = uid("major")
+        members.append((i, "ogr", True, _build_diff_layer(
+            i, Path(major_geojson), name, shape="diamond", size="4.6",
+            labeling=_major_labeling())))
+        if contours_geojson is not None and Path(contours_geojson).exists():
+            i = uid("major_contours")
+            members.append((i, "ogr", True, _build_contour_layer(
+                i, Path(contours_geojson), "CopDEM contours at the major discrepancies")))
+        groups.append(("Major discrepancies", True, True, members))
+    if all_geojson is not None and Path(all_geojson).exists():
+        members = []
+        for attr, who, layer_name, on in (
+                ("error_single_m", "CopDEM", "CopDEM minus obstacle base", True),
+                ("error_srtm_m", "SRTM", "SRTM GL1 minus obstacle base", False),
+                ("error_gem_dsm_m", "GEM-15 DSM", "GEM-15 DSM minus obstacle base", False),
+                ("error_gem_dtm_m", "GEM-15 DTM", "GEM-15 DTM minus obstacle base", False)):
+            i = uid(attr)
+            members.append((i, "ogr", on, _build_diff_layer(
+                i, Path(all_geojson), layer_name, attr=attr, subject=who,
+                labeling=labels_10k(attr, who))))
+        groups.append(("All obstacles (ENR 5.4 + AD 2.10)", True, True, members))
+    members = []
+    if ad210_geojson is not None and Path(ad210_geojson).exists():
+        i = uid("ad210_diff")
+        members.append((i, "ogr", True, _build_ad210_layer(i, Path(ad210_geojson))))
+    i = uid("obstacles_diff")
+    members.append((i, "ogr", True, _build_diff_layer(
+        i, Path(diff_geojson), "En-route obstacles (ENR 5.4), CopDEM minus base",
+        labeling=labels_10k("error_single_m", "CopDEM"))))
+    i = uid("obstacles_points")
+    members.append((i, "ogr", False, _build_points_layer(i, Path(obstacles_geojson),
+                                                         "Obstacles (simple points)")))
+    groups.append(("Obstacles by source", False, False, members))
+    members = []
+    i = uid("dem_mosaic")
+    members.append((i, "gdal", True, _build_dem_layer(i, Path(dem_vrt), "CopDEM, EGM2008",
+                                                      vrange=dem_range)))
+    i = uid("dem_egm96")
+    members.append((i, "gdal", False, _build_dem_layer(i, Path(dem_egm96_tif),
+                                                       "CopDEM, recalculated to EGM96",
+                                                       vrange=dem_range)))
+    i = uid("egm96_undulation")
+    members.append((i, "gdal", False, _build_diverging_raster_layer(
+        i, Path(undulation_tif), "EGM96 vs EGM2008 undulation correction (m)", u_vmin, u_vmax)))
+    for key, layer_name, srs in (
+            ("srtm", "SRTM GL1 v3 (heights on EGM96; remote, 1:250 000 and closer)", None),
+            ("gem_dsm", "GEM-15 DSM (EGM2008; remote, 1:250 000 and closer)", UTM34N_SRS_XML),
+            ("gem_dtm", "GEM-15 DTM (EGM2008; remote, 1:250 000 and closer)", UTM34N_SRS_XML)):
+        if ref_vrts and Path(ref_vrts[key]).exists():
+            i = uid(key)
+            members.append((i, "gdal", False, _build_dem_layer(
+                i, Path(ref_vrts[key]), layer_name, vrange=dem_range, srs_xml=srs,
+                min_scale=250000)))
+    groups.append(("Elevation models", False, False, members))
+    members = []
+    i = uid("esri_places")
+    members.append((i, "wms", True, _build_esri_background_layer(
+        i, ESRI_PLACES_XYZ_DATASOURCE, "ESRI Boundaries and Places (overlay)")))
+    i = uid("esri_ortho")
+    members.append((i, "wms", True, _build_esri_background_layer(i)))
+    groups.append(("Basemaps", True, False, members))
+
+    layer_tree = ET.SubElement(qgis_root, "layer-tree-group")
+    ET.SubElement(layer_tree, "customproperties")
     project_layers = ET.SubElement(qgis_root, "projectlayers")
-    if ad210_id:
-        project_layers.append(_build_ad210_layer(ad210_id, Path(ad210_geojson)))
-    project_layers.append(_build_diff_layer(diff_id, diff_geojson, names[diff_id]))
-    project_layers.append(_build_points_layer(obstacles_id, obstacles_geojson, names[obstacles_id]))
-    project_layers.append(_build_diverging_raster_layer(
-        undulation_id, undulation_tif, names[undulation_id], u_vmin, u_vmax))
-    project_layers.append(_build_dem_layer(dem_egm96_id, dem_egm96_tif, names[dem_egm96_id]))
-    project_layers.append(_build_dem_layer(dem_id, dem_vrt, names[dem_id]))
-    project_layers.append(_build_esri_background_layer(places_id, ESRI_PLACES_XYZ_DATASOURCE, names[places_id]))
-    project_layers.append(_build_esri_background_layer(ortho_id))
+    q = lambda b: "Qt::Checked" if b else "Qt::Unchecked"
+    for gname, gon, gexp, members in groups:
+        g = ET.SubElement(layer_tree, "layer-tree-group", name=gname, checked=q(gon),
+                          expanded="1" if gexp else "0")
+        ET.SubElement(g, "customproperties")
+        for layer_id, provider, on, el in members:
+            ET.SubElement(g, "layer-tree-layer", providerKey=provider, id=layer_id,
+                          name=el.findtext("layername"), checked=q(on), expanded="0")
+            project_layers.append(el)
 
     tree = ET.ElementTree(qgis_root)
     ET.indent(tree, space="  ")
     tree.write(output_qgs, encoding="UTF-8", xml_declaration=True)
     print(f"wrote {output_qgs}")
-
     ET.parse(output_qgs)
     print("re-parsed OK (well-formed XML)")
 
