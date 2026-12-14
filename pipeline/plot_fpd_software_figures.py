@@ -218,58 +218,60 @@ def matrix_fig(rows, cols, data, title, note, fname, row_groups=None, colw=1.05)
 
 
 def fig_task_coverage():
-    cols = ["FPDAM\n(IDS AirNav)", "PHX\n(ASAP)", "Global Proc.\nDesigner (49N)", "Final Approach\n(Air Nav. Data)",
-            "PDToolKit\n(AutoCAD Map 3D)", "AirNavCAD\n(online)", "PANDA\n(RISK, ArcGIS)", "TARGETS\n(FAA/MITRE)",
-            "ArcGIS Pro\nAviation", "QGIS +\nFLYGHT7 plugins"]
     rows = ["AIXM / ARINC 424 import", "Terrain (DEM) import", "Obstacle data import",
             "Conventional protection areas", "PBN / RNP AR areas", "Holding, reversal, MSA",
             "OAS / ILS CRM", "Obstacle assessment, OCA/H, PDG",
             "Airspace & separation analysis", "Validation / flyability sim.", "Noise / environmental screening",
             "Charting", "AIXM / ARINC 424 export", "Aerodrome OLS / eTOD surfaces"]
-    #        FPDAM PHX GPD FA PDT ANC PANDA TGT ArcGIS QGIS
-    data = [[2, 0, 0, 0, 2, 0, 0, 1, 2, 2],
-            [2, 0, 1, 2, 2, 1, 1, 2, 2, 2],
-            [2, 0, 1, 2, 2, 1, 1, 2, 2, 2],
-            [2, 2, 2, 2, 2, 1, 2, 2, 0, 1],
-            [2, 2, 1, 2, 2, 2, 0, 2, 0, 1],
-            [2, 0, 0, 0, 2, 1, 0, 0, 0, 0],
-            [2, 0, 0, 0, 2, 1, 0, 0, 0, 1],
-            [2, 0, 1, 1, 2, 2, 2, 2, 0, 0],
-            [2, 2, 0, 0, 0, 0, 0, 2, 0, 0],
-            [2, 0, 1, 0, 1, 0, 0, 2, 0, 0],
-            [1, 0, 0, 0, 0, 0, 0, 2, 1, 1],
-            [2, 0, 1, 0, 2, 0, 0, 0, 2, 1],
-            [2, 0, 2, 0, 2, 1, 0, 0, 1, 0],
-            [2, 0, 0, 0, 2, 2, 0, 0, 2, 2]]
+    # one column per product, values in the row order above
+    products = {
+        "FPDAM\n(IDS AirNav, IT)":            [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2],
+        "G\u00e9oTITAN\n(CGX AERO, FR)":      [2, 1, 1, 2, 1, 1, 0, 1, 2, 1, 0, 2, 2, 2],
+        "PHX\n(ASAP, SK)":                    [0, 0, 0, 2, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0],
+        "Global Proc.\nDesigner (49N, CA)":   [0, 1, 1, 2, 1, 0, 0, 1, 0, 1, 0, 1, 2, 0],
+        "PANADES\n(NTT Data, JP)":            [2, 1, 2, 2, 2, 0, 0, 2, 2, 1, 0, 1, 2, 0],
+        "Final Approach\n(Air Nav. Data, CA)": [0, 2, 2, 2, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+        "AirNavCAD\n(online, ES)":            [0, 1, 1, 1, 2, 1, 1, 2, 0, 0, 0, 0, 1, 2],
+        "Geo-Design\n(GACS, EG)":             [0, 0, 0, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1],
+        "PDToolKit\n(ASD, UK)":               [2, 2, 2, 2, 2, 2, 2, 2, 0, 1, 0, 2, 2, 2],
+        "PANDA\n(RISK, AZ)":                  [0, 1, 1, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0],
+        "TARGETS\n(FAA/MITRE, US)":           [1, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2, 0, 0, 0],
+        "ArcGIS Pro\nAviation":               [2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 2],
+        "QGIS +\nFLYGHT7 plugins":            [2, 2, 2, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 2],
+    }
+    cols = list(products)
+    data = np.array(list(products.values())).T
     matrix_fig(rows, cols, data, "Task coverage by product (from public vendor documentation, Dec 2026)",
-               "● documented   ◐ partial / via host platform / limited   – not described publicly (not necessarily absent).\n"
-               "PHX, Global Procedure Designer and PANDA publish little detail online, so their empty cells mostly reflect "
-               "missing documentation.", "fig3_task_coverage.png", row_groups=[3, 8, 11])
+               "\u25cf documented   \u25d0 partial / via host platform / limited   \u2013 not described publicly (not necessarily absent).\n"
+               "PHX, Global Procedure Designer, PANDA and Geo-Design publish little detail online, so their empty cells mostly "
+               "reflect missing documentation.", "fig3_task_coverage.png", row_groups=[3, 8, 11], colw=0.95)
 
 
 def fig_geodata():
     cols = ["DEM bundled /\nincluded", "DEM streaming or\none-click download", "DEM file import",
             "Population density\nlayers", "Land cover / land\nuse layers", "Imagery / basemap\nstreaming"]
-    rows = ["FPDAM (IDS AirNav)", "PHX (ASAP)", "Global Procedure Designer", "Final Approach (Air Nav. Data)",
-            "PDToolKit (AutoCAD Map 3D)", "AirNavCAD", "PANDA (ArcGIS-based)", "TARGETS (FAA/MITRE)",
-            "ArcGIS Pro + Living Atlas", "QGIS + plugins", "Global Mapper (companion)", "InfraWorks / Civil 3D (companion)"]
-    data = [[0, 0, 2, 0, 0, 1],
-            [0, 0, 0, 0, 0, 0],
-            [0, 0, 1, 0, 0, 0],
-            [2, 0, 0, 0, 0, 0],
-            [0, 1, 2, 0, 0, 1],
-            [0, 0, 1, 0, 0, 0],
-            [0, 1, 1, 0, 0, 1],
-            [1, 0, 2, 0, 0, 1],
-            [2, 2, 2, 2, 2, 2],
-            [0, 2, 2, 1, 1, 2],
-            [0, 2, 2, 0, 1, 2],
-            [0, 2, 2, 0, 0, 2]]
-    matrix_fig(rows, cols, data, "Geospatial data offered with each product",
-               "● documented   ◐ partial (host-platform capability, user-supplied files only, or limited formats)   – not described publicly.\n"
+    products = {
+        "FPDAM (IDS AirNav)":                [0, 0, 2, 0, 0, 1],
+        "G\u00e9oTITAN (CGX AERO)":           [0, 0, 1, 0, 0, 1],
+        "PHX (ASAP)":                        [0, 0, 0, 0, 0, 0],
+        "Global Procedure Designer (49North)": [0, 0, 1, 0, 0, 0],
+        "PANADES (NTT Data)":                [0, 0, 1, 0, 0, 1],
+        "Final Approach (Air Nav. Data)":    [2, 0, 0, 0, 0, 0],
+        "AirNavCAD":                         [0, 0, 1, 0, 0, 0],
+        "Geo-Design Pans-Ops (GACS)":        [0, 0, 0, 0, 0, 0],
+        "PDToolKit (AutoCAD Map 3D)":        [0, 1, 2, 0, 0, 1],
+        "PANDA (ArcGIS-based)":              [0, 1, 1, 0, 0, 1],
+        "TARGETS (FAA/MITRE)":               [1, 0, 2, 0, 0, 1],
+        "ArcGIS Pro + Living Atlas":         [2, 2, 2, 2, 2, 2],
+        "QGIS + plugins":                    [0, 2, 2, 1, 1, 2],
+        "Global Mapper (companion)":         [0, 2, 2, 0, 1, 2],
+        "InfraWorks / Civil 3D (companion)": [0, 2, 2, 0, 0, 2],
+    }
+    matrix_fig(list(products), cols, list(products.values()), "Geospatial data offered with each product",
+               "\u25cf documented   \u25d0 partial (host-platform capability, user-supplied files only, or limited formats)   \u2013 not described publicly.\n"
                "No dedicated procedure-design tool documents built-in access to Copernicus DEM, population or land cover; "
                "those come through GIS hosts (ArcGIS, QGIS) or external portals.", "fig4_geodata_matrix.png",
-               row_groups=[8, 10], colw=1.35)
+               row_groups=[11, 13], colw=1.35)
 
 
 if __name__ == "__main__":
