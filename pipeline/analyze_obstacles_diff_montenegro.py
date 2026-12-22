@@ -26,6 +26,7 @@ See docs/output_fields.md / docs/montenegro.md for field meanings.
 """
 import csv
 import html
+import math
 import statistics as st
 from pathlib import Path
 
@@ -38,13 +39,13 @@ FIELDS = {
         "label": "Single-cell discrepancy",
         "unit": "m",
         "kind": "diverging",
-        "description": "CopDEM (single-cell, bilinear) minus obstacle base elevation, both on EGM2008. Positive = DEM reads above the true base.",
+        "description": "CopDEM reading (single-cell, bilinear) minus obstacle base elevation, both on EGM2008. Positive = CopDEM reads higher than the obstacle base.",
     },
     "error_5x5_median_m": {
         "label": "5×5-window median discrepancy",
         "unit": "m",
         "kind": "diverging",
-        "description": "5x5-window median CopDEM value minus obstacle base elevation, both on EGM2008. Positive = DEM reads above the true base.",
+        "description": "5x5-window median CopDEM reading minus obstacle base elevation, both on EGM2008. Positive = CopDEM reads higher than the obstacle base.",
     },
 }
 
@@ -82,11 +83,19 @@ def compute_stats(values):
     }
 
 
-def histogram(values, n_bins=16):
+def histogram(values, n_bins=16, bin_width=None):
     # Fewer bins than Austria's 24 - Montenegro's n=51 would leave most of a
     # 24-bin histogram at 0-1 counts per bin, a noisier picture than the
     # data supports.
+    # bin_width (e.g. 1.0 m, used for Serbia): fixed-width bins aligned to
+    # whole multiples of bin_width, overriding n_bins.
     lo, hi = min(values), max(values)
+    if bin_width:
+        lo = math.floor(lo / bin_width) * bin_width
+        hi = math.ceil(hi / bin_width) * bin_width
+        if hi == lo:
+            hi = lo + bin_width
+        n_bins = round((hi - lo) / bin_width)
     if lo == hi:
         lo, hi = lo - 1, hi + 1
     width = (hi - lo) / n_bins
@@ -276,8 +285,36 @@ def render_overall_table(overall):
     )
 
 
-def build_report():
-    rows = load_rows()
+def _montenegro_scope_note(n_total):
+    return f"""    <strong>Scope, read before comparing to Austria:</strong> Montenegro's obstacle list is
+    sourced from AIP ENR 5.4 ("Air Navigation Obstacles"), which by its own stated scope covers
+    only <strong>permanent obstacles &#8805;328 FT (100 M) AGL</strong> &#8212; not a full national
+    obstacle inventory like Austria's dataset. That's why n={n_total} here vs. ~1,932 for Austria:
+    a real difference in what's measured, not a smaller country having proportionally fewer
+    obstacles recorded. All {n_total} points are either antennas or wind turbines &#8212; no
+    towers, buildings, chimneys, cranes, etc. appear in this data set, unlike Austria's broader mix.
+    No local high-resolution ground-truth DEM (LiDAR) is available for Montenegro, so &#8212;
+    unlike the Austria reports &#8212; this report compares against Copernicus DEM GLO-30 only.
+"""
+
+
+def _montenegro_footer():
+    return f"""    &#8224; obstacle type with n &lt; {MIN_TYPE_N_FOR_NOTE} &#8212; too few points for a stable mean.
+    See <a href="../docs/montenegro.md">docs/montenegro.md</a> for sampling method, the EGM96
+    vertical-datum decision (and why Trieste height/EPSG:5195 — Montenegro's true national datum —
+    couldn't be used directly), and known limitations.
+"""
+
+
+def build_report(country="Montenegro", diff_csv=DIFF_CSV, output_html=OUTPUT_HTML,
+                 scope_note_html=None, footer_html=None, n_bins=16, bin_width=None,
+                 dist_heading=None,
+                 generator="pipeline/analyze_obstacles_diff_montenegro.py",
+                 docs_page="montenegro.md"):
+    """Parameterized so analyze_obstacles_diff_serbia.py can reuse the whole
+    report (same single-source, ENR-5.4-scoped shape) with its own scope
+    note/footer. Defaults reproduce the Montenegro report byte-for-byte."""
+    rows = load_rows(diff_csv)
     overall = {}
     hist_svgs = {}
     type_stats = {}
@@ -286,13 +323,17 @@ def build_report():
     for field_key, meta in FIELDS.items():
         values = values_for(rows, field_key)
         overall[field_key] = compute_stats(values)
-        bins = histogram(values)
+        bins = histogram(values, n_bins, bin_width)
         hist_svgs[field_key] = svg_histogram(bins, meta["kind"], meta["label"])
         ts = by_type_stats(rows, field_key)
         type_stats[field_key] = ts
         bar_svgs[field_key] = svg_bar_by_type(ts, meta["kind"], meta["label"])
 
     n_total = len(rows)
+    if scope_note_html is None:
+        scope_note_html = _montenegro_scope_note(n_total)
+    if footer_html is None:
+        footer_html = _montenegro_footer()
 
     sections = []
     for field_key, meta in FIELDS.items():
@@ -308,7 +349,7 @@ def build_report():
             <div class="kpi"><div class="kpi-label">stdev</div><div class="kpi-value">{_fmt(s['stdev'])}</div></div>
             <div class="kpi"><div class="kpi-label">p5&#8211;p95</div><div class="kpi-value">{_fmt(s['p5'])} &#8211; {_fmt(s['p95'])}</div></div>
           </div>
-          <h4>Distribution (whole dataset)</h4>
+          <h4>{html.escape(dist_heading(meta) if dist_heading else 'Distribution (whole dataset)')}</h4>
           {hist_svgs[field_key]}
           <h4>By obstacle type</h4>
           {render_table(type_stats[field_key])}
@@ -322,7 +363,7 @@ def build_report():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Obstacle vs. DEM — Analysis (Montenegro)</title>
+<title>Obstacle vs. DEM — Analysis ({country})</title>
 <style>
   :root {{
     color-scheme: light;
@@ -399,25 +440,16 @@ def build_report():
 <body>
 <div class="wrap">
   <header>
-    <h1>DEM vs. obstacle base &#8212; analysis (Montenegro)</h1>
+    <h1>DEM vs. obstacle base &#8212; analysis ({country})</h1>
     <p>{n_total:,} obstacles compared against Copernicus DEM GLO-30 &#8226;
-       generated by <code>pipeline/analyze_obstacles_diff_montenegro.py</code> from <code>obstacles_dem_diff.csv</code>.
+       generated by <code>{generator}</code> from <code>obstacles_dem_diff.csv</code>.
        Field definitions: see <a href="../docs/output_fields.md">docs/output_fields.md</a>;
        obstacle-source scope and vertical-datum notes in
-       <a href="../docs/montenegro.md">docs/montenegro.md</a>.</p>
+       <a href="../docs/{docs_page}">docs/{docs_page}</a>.</p>
   </header>
 
   <div class="scope-note">
-    <strong>Scope, read before comparing to Austria:</strong> Montenegro's obstacle list is
-    sourced from AIP ENR 5.4 ("Air Navigation Obstacles"), which by its own stated scope covers
-    only <strong>permanent obstacles &#8805;328 FT (100 M) AGL</strong> &#8212; not a full national
-    obstacle inventory like Austria's dataset. That's why n={n_total} here vs. ~1,932 for Austria:
-    a real difference in what's measured, not a smaller country having proportionally fewer
-    obstacles recorded. All {n_total} points are either antennas or wind turbines &#8212; no
-    towers, buildings, chimneys, cranes, etc. appear in this data set, unlike Austria's broader mix.
-    No local high-resolution ground-truth DEM (LiDAR) is available for Montenegro, so &#8212;
-    unlike the Austria reports &#8212; this report compares against Copernicus DEM GLO-30 only.
-  </div>
+{scope_note_html}  </div>
 
   <section class="card">
     <h3 class="card-title">Overview</h3>
@@ -427,11 +459,7 @@ def build_report():
   {"".join(sections)}
 
   <footer>
-    &#8224; obstacle type with n &lt; {MIN_TYPE_N_FOR_NOTE} &#8212; too few points for a stable mean.
-    See <a href="../docs/montenegro.md">docs/montenegro.md</a> for sampling method, the EGM96
-    vertical-datum decision (and why Trieste height/EPSG:5195 — Montenegro's true national datum —
-    couldn't be used directly), and known limitations.
-  </footer>
+{footer_html}  </footer>
 </div>
 <div id="tooltip"></div>
 <script>
@@ -457,9 +485,9 @@ def build_report():
 </body>
 </html>
 """
-    OUTPUT_HTML.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_HTML.write_text(html_doc, encoding="utf-8")
-    print(f"wrote {OUTPUT_HTML}")
+    output_html.parent.mkdir(parents=True, exist_ok=True)
+    output_html.write_text(html_doc, encoding="utf-8")
+    print(f"wrote {output_html}")
 
 
 if __name__ == "__main__":

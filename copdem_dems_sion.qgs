@@ -1,0 +1,486 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<qgis projectname="CopDem - global DEMs vs Swiss LiDAR, Sion airport (LSGS)" version="3.34.0">
+  <title>CopDem - global DEMs vs Swiss LiDAR, Sion airport (LSGS)</title>
+  <homePath path="" />
+  <projectCrs>
+    <spatialrefsys>
+      <wkt>PROJCRS["CH1903+ / LV95",BASEGEOGCRS["CH1903+",DATUM["CH1903+",ELLIPSOID["Bessel 1841",6377397.155,299.1528128,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4150]],CONVERSION["Swiss Oblique Mercator 1995",METHOD["Hotine Oblique Mercator (variant B)",ID["EPSG",9815]],PARAMETER["Latitude of projection centre",46.9524055555556,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8811]],PARAMETER["Longitude of projection centre",7.43958333333333,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8812]],PARAMETER["Azimuth at projection centre",90,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8813]],PARAMETER["Angle from Rectified to Skew Grid",90,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8814]],PARAMETER["Scale factor at projection centre",1,SCALEUNIT["unity",1],ID["EPSG",8815]],PARAMETER["Easting at projection centre",2600000,LENGTHUNIT["metre",1],ID["EPSG",8816]],PARAMETER["Northing at projection centre",1200000,LENGTHUNIT["metre",1],ID["EPSG",8817]]],CS[Cartesian,2],AXIS["easting (E)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (N)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["Cadastre, engineering survey, topographic mapping (large and medium scale)."],AREA["Liechtenstein; Switzerland."],BBOX[45.82,5.96,47.81,10.49]],ID["EPSG",2056]]</wkt>
+      <proj4>+proj=somerc +lat_0=46.9524055555556 +lon_0=7.43958333333333 +k_0=1 +x_0=2600000 +y_0=1200000 +ellps=bessel +towgs84=674.374,15.056,405.346,0,0,0,0 +units=m +no_defs</proj4>
+      <srid>2056</srid>
+      <authid>EPSG:2056</authid>
+      <description>CH1903+ / LV95</description>
+      <projectionacronym>somerc</projectionacronym>
+      <ellipsoidacronym>EPSG:7004</ellipsoidacronym>
+      <geographicflag>false</geographicflag>
+    </spatialrefsys>
+  </projectCrs>
+  <properties>
+    <SpatialRefSys>
+      <ProjectionsEnabled type="int">1</ProjectionsEnabled>
+    </SpatialRefSys>
+  </properties>
+  <mapcanvas name="theMapCanvas" annotationsVisible="1">
+    <units>meters</units>
+    <extent>
+      <xmin>2587500</xmin>
+      <ymin>1115500</ymin>
+      <xmax>2598500</xmax>
+      <ymax>1123500</ymax>
+    </extent>
+    <rotation>0</rotation>
+    <destinationsrs>
+      <spatialrefsys>
+        <wkt>PROJCRS["CH1903+ / LV95",BASEGEOGCRS["CH1903+",DATUM["CH1903+",ELLIPSOID["Bessel 1841",6377397.155,299.1528128,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4150]],CONVERSION["Swiss Oblique Mercator 1995",METHOD["Hotine Oblique Mercator (variant B)",ID["EPSG",9815]],PARAMETER["Latitude of projection centre",46.9524055555556,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8811]],PARAMETER["Longitude of projection centre",7.43958333333333,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8812]],PARAMETER["Azimuth at projection centre",90,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8813]],PARAMETER["Angle from Rectified to Skew Grid",90,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8814]],PARAMETER["Scale factor at projection centre",1,SCALEUNIT["unity",1],ID["EPSG",8815]],PARAMETER["Easting at projection centre",2600000,LENGTHUNIT["metre",1],ID["EPSG",8816]],PARAMETER["Northing at projection centre",1200000,LENGTHUNIT["metre",1],ID["EPSG",8817]]],CS[Cartesian,2],AXIS["easting (E)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (N)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["Cadastre, engineering survey, topographic mapping (large and medium scale)."],AREA["Liechtenstein; Switzerland."],BBOX[45.82,5.96,47.81,10.49]],ID["EPSG",2056]]</wkt>
+        <proj4>+proj=somerc +lat_0=46.9524055555556 +lon_0=7.43958333333333 +k_0=1 +x_0=2600000 +y_0=1200000 +ellps=bessel +towgs84=674.374,15.056,405.346,0,0,0,0 +units=m +no_defs</proj4>
+        <srid>2056</srid>
+        <authid>EPSG:2056</authid>
+        <description>CH1903+ / LV95</description>
+        <projectionacronym>somerc</projectionacronym>
+        <ellipsoidacronym>EPSG:7004</ellipsoidacronym>
+        <geographicflag>false</geographicflag>
+      </spatialrefsys>
+    </destinationsrs>
+  </mapcanvas>
+  <layer-tree-group>
+    <layer-tree-layer providerKey="ogr" id="areas_cea3a179" name="Areas: 0.5 m LiDAR core / wide area" checked="Qt::Checked" expanded="0" />
+    <layer-tree-group name="Elevation models (one at a time)" checked="Qt::Checked" expanded="1" mutually-exclusive="1" mutually-exclusive-child="3">
+      <layer-tree-group name="Copernicus DEM GLO-30 (DSM, 30 m, 2011-2015)" expanded="0" checked="Qt::Unchecked">
+        <layer-tree-layer providerKey="gdal" id="hillshade_fda2ecdc" name="Copernicus DEM GLO-30 - hillshade" checked="Qt::Checked" expanded="0" />
+        <layer-tree-layer providerKey="gdal" id="tint_c044cb76" name="Copernicus DEM GLO-30 - elevation" checked="Qt::Checked" expanded="0" />
+      </layer-tree-group>
+      <layer-tree-group name="SRTM GL1 v3 (DSM, 30 m, Feb 2000)" expanded="0" checked="Qt::Unchecked">
+        <layer-tree-layer providerKey="gdal" id="hillshade_b43d7aee" name="SRTM GL1 - hillshade" checked="Qt::Checked" expanded="0" />
+        <layer-tree-layer providerKey="gdal" id="tint_a434c11b" name="SRTM GL1 - elevation" checked="Qt::Checked" expanded="0" />
+      </layer-tree-group>
+      <layer-tree-group name="ALOS AW3D30 (DSM, 30 m, 2006-2011)" expanded="0" checked="Qt::Unchecked">
+        <layer-tree-layer providerKey="gdal" id="hillshade_530c4e28" name="ALOS AW3D30 - hillshade" checked="Qt::Checked" expanded="0" />
+        <layer-tree-layer providerKey="gdal" id="tint_6c70c8ef" name="ALOS AW3D30 - elevation" checked="Qt::Checked" expanded="0" />
+      </layer-tree-group>
+      <layer-tree-group name="swissALTI3D (LiDAR DTM, 0.5 m core / 2 m wide)" expanded="0" checked="Qt::Checked">
+        <layer-tree-layer providerKey="gdal" id="hillshade_95ca08a8" name="swissALTI3D 0.5 m / 2 m - hillshade" checked="Qt::Checked" expanded="0" />
+        <layer-tree-layer providerKey="gdal" id="tint_a22e2551" name="swissALTI3D 0.5 m / 2 m - elevation" checked="Qt::Checked" expanded="0" />
+      </layer-tree-group>
+      <layer-tree-group name="swissSURFACE3D Raster (LiDAR DSM, 0.5 m core)" expanded="0" checked="Qt::Unchecked">
+        <layer-tree-layer providerKey="gdal" id="hillshade_eae70e5c" name="swissSURFACE3D 0.5 m - hillshade" checked="Qt::Checked" expanded="0" />
+        <layer-tree-layer providerKey="gdal" id="tint_f04366c1" name="swissSURFACE3D 0.5 m - elevation" checked="Qt::Checked" expanded="0" />
+      </layer-tree-group>
+    </layer-tree-group>
+    <layer-tree-group name="Background (swisstopo)" checked="Qt::Checked" expanded="1">
+      <layer-tree-layer providerKey="wms" id="xyz_771310ba" name="swisstopo national map (colour)" checked="Qt::Unchecked" expanded="0" />
+      <layer-tree-layer providerKey="wms" id="xyz_4a71ed5d" name="SWISSIMAGE orthophoto" checked="Qt::Checked" expanded="0" />
+    </layer-tree-group>
+  </layer-tree-group>
+  <projectlayers>
+    <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Polygon" labelsEnabled="0">
+      <id>areas_cea3a179</id>
+      <datasource>./data/dems_sion/areas.geojson</datasource>
+      <layername>Areas: 0.5 m LiDAR core / wide area</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <renderer-v2 type="singleSymbol" symbollevels="0" enableorderby="0" forceraster="0">
+        <symbols>
+          <symbol type="fill" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
+            <layer class="SimpleLine" enabled="1" locked="0" pass="0">
+              <Option type="Map">
+                <Option type="QString" name="line_color" value="20,20,20,255" />
+                <Option type="QString" name="line_style" value="dash" />
+                <Option type="QString" name="line_width" value="0.5" />
+                <Option type="QString" name="line_width_unit" value="MM" />
+                <Option type="QString" name="capstyle" value="square" />
+                <Option type="QString" name="joinstyle" value="bevel" />
+              </Option>
+            </layer>
+          </symbol>
+        </symbols>
+      </renderer-v2>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>hillshade_fda2ecdc</id>
+      <datasource>./data/dems_sion/copdem30.tif</datasource>
+      <layername>Copernicus DEM GLO-30 - hillshade</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <provider>
+          <resampling enabled="true" zoomedInResamplingMethod="bilinear" zoomedOutResamplingMethod="bilinear" maxOversampling="2" />
+        </provider>
+        <rasterrenderer type="hillshade" band="1" opacity="0.8" alphaBand="-1" nodataColor="" zfactor="1.08e-05" azimuth="315" angle="45" multidirection="0" />
+        <brightnesscontrast brightness="0" contrast="0" gamma="1" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler zoomedInResampler="bilinear" zoomedOutResampler="bilinear" />
+        <resamplingStage>provider</resamplingStage>
+      </pipe>
+      <blendMode>6</blendMode>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>tint_c044cb76</id>
+      <datasource>./data/dems_sion/copdem30.tif</datasource>
+      <layername>Copernicus DEM GLO-30 - elevation</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandpseudocolor" band="1" opacity="1" alphaBand="-1" nodataColor="" classificationMin="400" classificationMax="2600">
+          <rastershader>
+            <colorrampshader colorRampType="INTERPOLATED" clip="0" classificationMode="1" minimumValue="400" maximumValue="2600">
+              <item value="400" label="400 m" color="#a4be84" alpha="255" />
+              <item value="700" label="700 m" color="#becd96" alpha="255" />
+              <item value="1000" label="1000 m" color="#d6cea0" alpha="255" />
+              <item value="1500" label="1500 m" color="#ceb48e" alpha="255" />
+              <item value="2000" label="2000 m" color="#baa088" alpha="255" />
+              <item value="2600" label="2600 m" color="#ded8d2" alpha="255" />
+            </colorrampshader>
+          </rastershader>
+        </rasterrenderer>
+        <brightnesscontrast brightness="0" contrast="0" gamma="1" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler zoomedInResampler="bilinear" zoomedOutResampler="bilinear" />
+      </pipe>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>hillshade_b43d7aee</id>
+      <datasource>./data/dems_sion/srtm_gl1.tif</datasource>
+      <layername>SRTM GL1 - hillshade</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <provider>
+          <resampling enabled="true" zoomedInResamplingMethod="bilinear" zoomedOutResamplingMethod="bilinear" maxOversampling="2" />
+        </provider>
+        <rasterrenderer type="hillshade" band="1" opacity="0.8" alphaBand="-1" nodataColor="" zfactor="1.08e-05" azimuth="315" angle="45" multidirection="0" />
+        <brightnesscontrast brightness="0" contrast="0" gamma="1" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler zoomedInResampler="bilinear" zoomedOutResampler="bilinear" />
+        <resamplingStage>provider</resamplingStage>
+      </pipe>
+      <blendMode>6</blendMode>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>tint_a434c11b</id>
+      <datasource>./data/dems_sion/srtm_gl1.tif</datasource>
+      <layername>SRTM GL1 - elevation</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandpseudocolor" band="1" opacity="1" alphaBand="-1" nodataColor="" classificationMin="400" classificationMax="2600">
+          <rastershader>
+            <colorrampshader colorRampType="INTERPOLATED" clip="0" classificationMode="1" minimumValue="400" maximumValue="2600">
+              <item value="400" label="400 m" color="#a4be84" alpha="255" />
+              <item value="700" label="700 m" color="#becd96" alpha="255" />
+              <item value="1000" label="1000 m" color="#d6cea0" alpha="255" />
+              <item value="1500" label="1500 m" color="#ceb48e" alpha="255" />
+              <item value="2000" label="2000 m" color="#baa088" alpha="255" />
+              <item value="2600" label="2600 m" color="#ded8d2" alpha="255" />
+            </colorrampshader>
+          </rastershader>
+        </rasterrenderer>
+        <brightnesscontrast brightness="0" contrast="0" gamma="1" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler zoomedInResampler="bilinear" zoomedOutResampler="bilinear" />
+      </pipe>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>hillshade_530c4e28</id>
+      <datasource>./data/dems_sion/aw3d30.tif</datasource>
+      <layername>ALOS AW3D30 - hillshade</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <provider>
+          <resampling enabled="true" zoomedInResamplingMethod="bilinear" zoomedOutResamplingMethod="bilinear" maxOversampling="2" />
+        </provider>
+        <rasterrenderer type="hillshade" band="1" opacity="0.8" alphaBand="-1" nodataColor="" zfactor="1.08e-05" azimuth="315" angle="45" multidirection="0" />
+        <brightnesscontrast brightness="0" contrast="0" gamma="1" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler zoomedInResampler="bilinear" zoomedOutResampler="bilinear" />
+        <resamplingStage>provider</resamplingStage>
+      </pipe>
+      <blendMode>6</blendMode>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>tint_6c70c8ef</id>
+      <datasource>./data/dems_sion/aw3d30.tif</datasource>
+      <layername>ALOS AW3D30 - elevation</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
+          <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
+          <srid>4326</srid>
+          <authid>EPSG:4326</authid>
+          <description>WGS 84</description>
+          <projectionacronym>longlat</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>true</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandpseudocolor" band="1" opacity="1" alphaBand="-1" nodataColor="" classificationMin="400" classificationMax="2600">
+          <rastershader>
+            <colorrampshader colorRampType="INTERPOLATED" clip="0" classificationMode="1" minimumValue="400" maximumValue="2600">
+              <item value="400" label="400 m" color="#a4be84" alpha="255" />
+              <item value="700" label="700 m" color="#becd96" alpha="255" />
+              <item value="1000" label="1000 m" color="#d6cea0" alpha="255" />
+              <item value="1500" label="1500 m" color="#ceb48e" alpha="255" />
+              <item value="2000" label="2000 m" color="#baa088" alpha="255" />
+              <item value="2600" label="2600 m" color="#ded8d2" alpha="255" />
+            </colorrampshader>
+          </rastershader>
+        </rasterrenderer>
+        <brightnesscontrast brightness="0" contrast="0" gamma="1" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler zoomedInResampler="bilinear" zoomedOutResampler="bilinear" />
+      </pipe>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>hillshade_95ca08a8</id>
+      <datasource>./data/dems_sion/swissalti3d.vrt</datasource>
+      <layername>swissALTI3D 0.5 m / 2 m - hillshade</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>PROJCRS["CH1903+ / LV95",BASEGEOGCRS["CH1903+",DATUM["CH1903+",ELLIPSOID["Bessel 1841",6377397.155,299.1528128,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4150]],CONVERSION["Swiss Oblique Mercator 1995",METHOD["Hotine Oblique Mercator (variant B)",ID["EPSG",9815]],PARAMETER["Latitude of projection centre",46.9524055555556,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8811]],PARAMETER["Longitude of projection centre",7.43958333333333,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8812]],PARAMETER["Azimuth at projection centre",90,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8813]],PARAMETER["Angle from Rectified to Skew Grid",90,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8814]],PARAMETER["Scale factor at projection centre",1,SCALEUNIT["unity",1],ID["EPSG",8815]],PARAMETER["Easting at projection centre",2600000,LENGTHUNIT["metre",1],ID["EPSG",8816]],PARAMETER["Northing at projection centre",1200000,LENGTHUNIT["metre",1],ID["EPSG",8817]]],CS[Cartesian,2],AXIS["easting (E)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (N)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["Cadastre, engineering survey, topographic mapping (large and medium scale)."],AREA["Liechtenstein; Switzerland."],BBOX[45.82,5.96,47.81,10.49]],ID["EPSG",2056]]</wkt>
+          <proj4>+proj=somerc +lat_0=46.9524055555556 +lon_0=7.43958333333333 +k_0=1 +x_0=2600000 +y_0=1200000 +ellps=bessel +towgs84=674.374,15.056,405.346,0,0,0,0 +units=m +no_defs</proj4>
+          <srid>2056</srid>
+          <authid>EPSG:2056</authid>
+          <description>CH1903+ / LV95</description>
+          <projectionacronym>somerc</projectionacronym>
+          <ellipsoidacronym>EPSG:7004</ellipsoidacronym>
+          <geographicflag>false</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <provider>
+          <resampling enabled="true" zoomedInResamplingMethod="bilinear" zoomedOutResamplingMethod="bilinear" maxOversampling="2" />
+        </provider>
+        <rasterrenderer type="hillshade" band="1" opacity="0.8" alphaBand="-1" nodataColor="" zfactor="1.0" azimuth="315" angle="45" multidirection="0" />
+        <brightnesscontrast brightness="0" contrast="0" gamma="1" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler zoomedInResampler="bilinear" zoomedOutResampler="bilinear" />
+        <resamplingStage>provider</resamplingStage>
+      </pipe>
+      <blendMode>6</blendMode>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>tint_a22e2551</id>
+      <datasource>./data/dems_sion/swissalti3d.vrt</datasource>
+      <layername>swissALTI3D 0.5 m / 2 m - elevation</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>PROJCRS["CH1903+ / LV95",BASEGEOGCRS["CH1903+",DATUM["CH1903+",ELLIPSOID["Bessel 1841",6377397.155,299.1528128,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4150]],CONVERSION["Swiss Oblique Mercator 1995",METHOD["Hotine Oblique Mercator (variant B)",ID["EPSG",9815]],PARAMETER["Latitude of projection centre",46.9524055555556,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8811]],PARAMETER["Longitude of projection centre",7.43958333333333,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8812]],PARAMETER["Azimuth at projection centre",90,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8813]],PARAMETER["Angle from Rectified to Skew Grid",90,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8814]],PARAMETER["Scale factor at projection centre",1,SCALEUNIT["unity",1],ID["EPSG",8815]],PARAMETER["Easting at projection centre",2600000,LENGTHUNIT["metre",1],ID["EPSG",8816]],PARAMETER["Northing at projection centre",1200000,LENGTHUNIT["metre",1],ID["EPSG",8817]]],CS[Cartesian,2],AXIS["easting (E)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (N)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["Cadastre, engineering survey, topographic mapping (large and medium scale)."],AREA["Liechtenstein; Switzerland."],BBOX[45.82,5.96,47.81,10.49]],ID["EPSG",2056]]</wkt>
+          <proj4>+proj=somerc +lat_0=46.9524055555556 +lon_0=7.43958333333333 +k_0=1 +x_0=2600000 +y_0=1200000 +ellps=bessel +towgs84=674.374,15.056,405.346,0,0,0,0 +units=m +no_defs</proj4>
+          <srid>2056</srid>
+          <authid>EPSG:2056</authid>
+          <description>CH1903+ / LV95</description>
+          <projectionacronym>somerc</projectionacronym>
+          <ellipsoidacronym>EPSG:7004</ellipsoidacronym>
+          <geographicflag>false</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandpseudocolor" band="1" opacity="1" alphaBand="-1" nodataColor="" classificationMin="400" classificationMax="2600">
+          <rastershader>
+            <colorrampshader colorRampType="INTERPOLATED" clip="0" classificationMode="1" minimumValue="400" maximumValue="2600">
+              <item value="400" label="400 m" color="#a4be84" alpha="255" />
+              <item value="700" label="700 m" color="#becd96" alpha="255" />
+              <item value="1000" label="1000 m" color="#d6cea0" alpha="255" />
+              <item value="1500" label="1500 m" color="#ceb48e" alpha="255" />
+              <item value="2000" label="2000 m" color="#baa088" alpha="255" />
+              <item value="2600" label="2600 m" color="#ded8d2" alpha="255" />
+            </colorrampshader>
+          </rastershader>
+        </rasterrenderer>
+        <brightnesscontrast brightness="0" contrast="0" gamma="1" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler zoomedInResampler="bilinear" zoomedOutResampler="bilinear" />
+      </pipe>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>hillshade_eae70e5c</id>
+      <datasource>./data/dems_sion/swisssurface3d_05m.vrt</datasource>
+      <layername>swissSURFACE3D 0.5 m - hillshade</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>PROJCRS["CH1903+ / LV95",BASEGEOGCRS["CH1903+",DATUM["CH1903+",ELLIPSOID["Bessel 1841",6377397.155,299.1528128,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4150]],CONVERSION["Swiss Oblique Mercator 1995",METHOD["Hotine Oblique Mercator (variant B)",ID["EPSG",9815]],PARAMETER["Latitude of projection centre",46.9524055555556,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8811]],PARAMETER["Longitude of projection centre",7.43958333333333,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8812]],PARAMETER["Azimuth at projection centre",90,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8813]],PARAMETER["Angle from Rectified to Skew Grid",90,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8814]],PARAMETER["Scale factor at projection centre",1,SCALEUNIT["unity",1],ID["EPSG",8815]],PARAMETER["Easting at projection centre",2600000,LENGTHUNIT["metre",1],ID["EPSG",8816]],PARAMETER["Northing at projection centre",1200000,LENGTHUNIT["metre",1],ID["EPSG",8817]]],CS[Cartesian,2],AXIS["easting (E)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (N)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["Cadastre, engineering survey, topographic mapping (large and medium scale)."],AREA["Liechtenstein; Switzerland."],BBOX[45.82,5.96,47.81,10.49]],ID["EPSG",2056]]</wkt>
+          <proj4>+proj=somerc +lat_0=46.9524055555556 +lon_0=7.43958333333333 +k_0=1 +x_0=2600000 +y_0=1200000 +ellps=bessel +towgs84=674.374,15.056,405.346,0,0,0,0 +units=m +no_defs</proj4>
+          <srid>2056</srid>
+          <authid>EPSG:2056</authid>
+          <description>CH1903+ / LV95</description>
+          <projectionacronym>somerc</projectionacronym>
+          <ellipsoidacronym>EPSG:7004</ellipsoidacronym>
+          <geographicflag>false</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <provider>
+          <resampling enabled="true" zoomedInResamplingMethod="bilinear" zoomedOutResamplingMethod="bilinear" maxOversampling="2" />
+        </provider>
+        <rasterrenderer type="hillshade" band="1" opacity="0.8" alphaBand="-1" nodataColor="" zfactor="1.0" azimuth="315" angle="45" multidirection="0" />
+        <brightnesscontrast brightness="0" contrast="0" gamma="1" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler zoomedInResampler="bilinear" zoomedOutResampler="bilinear" />
+        <resamplingStage>provider</resamplingStage>
+      </pipe>
+      <blendMode>6</blendMode>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>tint_f04366c1</id>
+      <datasource>./data/dems_sion/swisssurface3d_05m.vrt</datasource>
+      <layername>swissSURFACE3D 0.5 m - elevation</layername>
+      <provider encoding="UTF-8">gdal</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>PROJCRS["CH1903+ / LV95",BASEGEOGCRS["CH1903+",DATUM["CH1903+",ELLIPSOID["Bessel 1841",6377397.155,299.1528128,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4150]],CONVERSION["Swiss Oblique Mercator 1995",METHOD["Hotine Oblique Mercator (variant B)",ID["EPSG",9815]],PARAMETER["Latitude of projection centre",46.9524055555556,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8811]],PARAMETER["Longitude of projection centre",7.43958333333333,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8812]],PARAMETER["Azimuth at projection centre",90,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8813]],PARAMETER["Angle from Rectified to Skew Grid",90,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8814]],PARAMETER["Scale factor at projection centre",1,SCALEUNIT["unity",1],ID["EPSG",8815]],PARAMETER["Easting at projection centre",2600000,LENGTHUNIT["metre",1],ID["EPSG",8816]],PARAMETER["Northing at projection centre",1200000,LENGTHUNIT["metre",1],ID["EPSG",8817]]],CS[Cartesian,2],AXIS["easting (E)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (N)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["Cadastre, engineering survey, topographic mapping (large and medium scale)."],AREA["Liechtenstein; Switzerland."],BBOX[45.82,5.96,47.81,10.49]],ID["EPSG",2056]]</wkt>
+          <proj4>+proj=somerc +lat_0=46.9524055555556 +lon_0=7.43958333333333 +k_0=1 +x_0=2600000 +y_0=1200000 +ellps=bessel +towgs84=674.374,15.056,405.346,0,0,0,0 +units=m +no_defs</proj4>
+          <srid>2056</srid>
+          <authid>EPSG:2056</authid>
+          <description>CH1903+ / LV95</description>
+          <projectionacronym>somerc</projectionacronym>
+          <ellipsoidacronym>EPSG:7004</ellipsoidacronym>
+          <geographicflag>false</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandpseudocolor" band="1" opacity="1" alphaBand="-1" nodataColor="" classificationMin="400" classificationMax="2600">
+          <rastershader>
+            <colorrampshader colorRampType="INTERPOLATED" clip="0" classificationMode="1" minimumValue="400" maximumValue="2600">
+              <item value="400" label="400 m" color="#a4be84" alpha="255" />
+              <item value="700" label="700 m" color="#becd96" alpha="255" />
+              <item value="1000" label="1000 m" color="#d6cea0" alpha="255" />
+              <item value="1500" label="1500 m" color="#ceb48e" alpha="255" />
+              <item value="2000" label="2000 m" color="#baa088" alpha="255" />
+              <item value="2600" label="2600 m" color="#ded8d2" alpha="255" />
+            </colorrampshader>
+          </rastershader>
+        </rasterrenderer>
+        <brightnesscontrast brightness="0" contrast="0" gamma="1" />
+        <huesaturation saturation="0" grayscaleMode="0" />
+        <rasterresampler zoomedInResampler="bilinear" zoomedOutResampler="bilinear" />
+      </pipe>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>xyz_771310ba</id>
+      <datasource>crs=EPSG:3857&amp;format&amp;type=xyz&amp;url=https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/%7Bz%7D/%7Bx%7D/%7By%7D.jpeg&amp;zmax=19&amp;zmin=0</datasource>
+      <layername>swisstopo national map (colour)</layername>
+      <provider encoding="UTF-8">wms</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>PROJCRS["WGS 84 / Pseudo-Mercator",BASEGEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4326]],CONVERSION["Popular Visualisation Pseudo-Mercator",METHOD["Popular Visualisation Pseudo Mercator",ID["EPSG",1024]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["False easting",0,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["easting (X)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (Y)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["unknown"],AREA["World between 85.06 S and 85.06 N"],BBOX[-85.06,-180,85.06,180]],ID["EPSG",3857]]</wkt>
+          <proj4>+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs</proj4>
+          <srid>3857</srid>
+          <authid>EPSG:3857</authid>
+          <description>WGS 84 / Pseudo-Mercator</description>
+          <projectionacronym>merc</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>false</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandcolordata" band="1" opacity="1" alphaBand="-1" />
+      </pipe>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>xyz_4a71ed5d</id>
+      <datasource>crs=EPSG:3857&amp;format&amp;type=xyz&amp;url=https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/%7Bz%7D/%7Bx%7D/%7By%7D.jpeg&amp;zmax=20&amp;zmin=0</datasource>
+      <layername>SWISSIMAGE orthophoto</layername>
+      <provider encoding="UTF-8">wms</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>PROJCRS["WGS 84 / Pseudo-Mercator",BASEGEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4326]],CONVERSION["Popular Visualisation Pseudo-Mercator",METHOD["Popular Visualisation Pseudo Mercator",ID["EPSG",1024]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["False easting",0,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["easting (X)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (Y)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["unknown"],AREA["World between 85.06 S and 85.06 N"],BBOX[-85.06,-180,85.06,180]],ID["EPSG",3857]]</wkt>
+          <proj4>+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs</proj4>
+          <srid>3857</srid>
+          <authid>EPSG:3857</authid>
+          <description>WGS 84 / Pseudo-Mercator</description>
+          <projectionacronym>merc</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>false</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandcolordata" band="1" opacity="1" alphaBand="-1" />
+      </pipe>
+    </maplayer>
+  </projectlayers>
+  <layerorder>
+    <layer id="areas_cea3a179" />
+    <layer id="hillshade_fda2ecdc" />
+    <layer id="tint_c044cb76" />
+    <layer id="hillshade_b43d7aee" />
+    <layer id="tint_a434c11b" />
+    <layer id="hillshade_530c4e28" />
+    <layer id="tint_6c70c8ef" />
+    <layer id="hillshade_95ca08a8" />
+    <layer id="tint_a22e2551" />
+    <layer id="hillshade_eae70e5c" />
+    <layer id="tint_f04366c1" />
+    <layer id="xyz_771310ba" />
+    <layer id="xyz_4a71ed5d" />
+  </layerorder>
+</qgis>

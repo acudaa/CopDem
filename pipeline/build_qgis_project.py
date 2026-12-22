@@ -281,12 +281,12 @@ def _build_diff_layer(layer_id):
     # obstacle base (blue); positive = DEM reads ABOVE it (red) - e.g. DSM
     # capturing part of the obstacle, or genuine overestimation.
     ranges = [
-        (-1e6, -15, "< -15 m (DEM well below base)", "#2166ac"),
+        (-1e6, -15, "< -15 m (CopDEM well below obstacle base)", "#2166ac"),
         (-15, -5, "-15 to -5 m", "#67a9cf"),
         (-5, 0, "-5 to 0 m", "#d1e5f0"),
         (0, 5, "0 to 5 m", "#fddbc7"),
         (5, 15, "5 to 15 m", "#ef8a62"),
-        (15, 1e6, "> 15 m (DEM well above base)", "#b2182b"),
+        (15, 1e6, "> 15 m (CopDEM well above obstacle base)", "#b2182b"),
     ]
     renderer = ET.SubElement(maplayer, "renderer-v3", type="graduatedSymbol", attr="error_single_m",
                               graduatedMethod="GraduatedColor", symbollevels="0",
@@ -333,6 +333,11 @@ def build_project():
 
     project_crs = ET.SubElement(qgis_root, "projectCrs")
     project_crs.append(ET.fromstring(WGS84_SRS_XML))
+    # QGIS ignores <projectCrs> unless SpatialRefSys/ProjectionsEnabled = 1;
+    # without it the project opens with no CRS and layers in different CRSs
+    # are misaligned (see build_qgis_project_montenegro.py).
+    props = ET.SubElement(qgis_root, "properties")
+    ET.SubElement(ET.SubElement(props, "SpatialRefSys"), "ProjectionsEnabled", type="int").text = "1"
 
     layer_tree = ET.SubElement(qgis_root, "layer-tree-group")
     # Bug fixed here: QGIS's layer-tree XML lists layers top-to-bottom as

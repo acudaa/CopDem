@@ -4,29 +4,57 @@
   <homePath path="" />
   <projectCrs>
     <spatialrefsys>
-      <wkt>GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],USAGE[SCOPE["unknown"],AREA["World"],BBOX[-90,-180,90,180]],ID["EPSG",4326]]</wkt>
-      <proj4>+proj=longlat +datum=WGS84 +no_defs</proj4>
-      <srid>4326</srid>
-      <authid>EPSG:4326</authid>
-      <description>WGS 84</description>
-      <projectionacronym>longlat</projectionacronym>
+      <wkt>PROJCRS["WGS 84 / Pseudo-Mercator",BASEGEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4326]],CONVERSION["Popular Visualisation Pseudo-Mercator",METHOD["Popular Visualisation Pseudo Mercator",ID["EPSG",1024]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["False easting",0,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["easting (X)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (Y)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["unknown"],AREA["World between 85.06 S and 85.06 N"],BBOX[-85.06,-180,85.06,180]],ID["EPSG",3857]]</wkt>
+      <proj4>+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs</proj4>
+      <srid>3857</srid>
+      <authid>EPSG:3857</authid>
+      <description>WGS 84 / Pseudo-Mercator</description>
+      <projectionacronym>merc</projectionacronym>
       <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
-      <geographicflag>true</geographicflag>
+      <geographicflag>false</geographicflag>
     </spatialrefsys>
   </projectCrs>
+  <properties>
+    <SpatialRefSys>
+      <ProjectionsEnabled type="int">1</ProjectionsEnabled>
+    </SpatialRefSys>
+  </properties>
+  <mapcanvas name="theMapCanvas" annotationsVisible="1">
+    <units>meters</units>
+    <extent>
+      <xmin>2091854.027</xmin>
+      <ymin>5133266.009</ymin>
+      <xmax>2158794.147</xmax>
+      <ymax>5318866.128</ymax>
+    </extent>
+    <rotation>0</rotation>
+    <destinationsrs>
+      <spatialrefsys>
+        <wkt>PROJCRS["WGS 84 / Pseudo-Mercator",BASEGEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4326]],CONVERSION["Popular Visualisation Pseudo-Mercator",METHOD["Popular Visualisation Pseudo Mercator",ID["EPSG",1024]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["False easting",0,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["easting (X)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (Y)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["unknown"],AREA["World between 85.06 S and 85.06 N"],BBOX[-85.06,-180,85.06,180]],ID["EPSG",3857]]</wkt>
+        <proj4>+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs</proj4>
+        <srid>3857</srid>
+        <authid>EPSG:3857</authid>
+        <description>WGS 84 / Pseudo-Mercator</description>
+        <projectionacronym>merc</projectionacronym>
+        <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+        <geographicflag>false</geographicflag>
+      </spatialrefsys>
+    </destinationsrs>
+  </mapcanvas>
   <layer-tree-group>
-    <layer-tree-layer providerKey="ogr" id="obstacles_diff_mne_c5961e9f" name="DEM vs obstacle base - difference (error_single_m)" />
-    <layer-tree-layer providerKey="ogr" id="obstacles_points_mne_b019627c" name="Obstacles (simple points)" />
-    <layer-tree-layer providerKey="gdal" id="egm96_undulation_mne_66c0a291" name="EGM96 vs EGM2008 undulation correction (m)" />
-    <layer-tree-layer providerKey="gdal" id="dem_egm96_mne_3dcc82e6" name="Copernicus DEM GLO-30, recalculated to EGM96" />
-    <layer-tree-layer providerKey="gdal" id="dem_mosaic_mne_e67ecf71" name="Copernicus DEM GLO-30 (Montenegro mosaic, native EGM2008)" />
-    <layer-tree-layer providerKey="wms" id="esri_ortho_mne_2b345f21" name="ESRI Satellite (ArcGIS/World_Imagery, background)" />
+    <layer-tree-layer providerKey="ogr" id="obstacles_diff_mne_31892eb5" name="CopDEM minus obstacle base" checked="Qt::Checked" expanded="1" />
+    <layer-tree-layer providerKey="ogr" id="obstacles_points_mne_e63b5d7a" name="Obstacles (simple points)" checked="Qt::Checked" expanded="1" />
+    <layer-tree-layer providerKey="gdal" id="egm96_undulation_mne_79ea3092" name="EGM96 vs EGM2008 undulation correction (m)" checked="Qt::Unchecked" expanded="1" />
+    <layer-tree-layer providerKey="gdal" id="dem_egm96_mne_8dac443d" name="CopDEM, recalculated to EGM96" checked="Qt::Unchecked" expanded="1" />
+    <layer-tree-layer providerKey="gdal" id="dem_mosaic_mne_0a696e33" name="CopDEM, EGM2008" checked="Qt::Unchecked" expanded="1" />
+    <layer-tree-layer providerKey="wms" id="esri_places_mne_0aae9132" name="ESRI Boundaries and Places (overlay)" checked="Qt::Checked" expanded="1" />
+    <layer-tree-layer providerKey="wms" id="esri_ortho_mne_477b37fd" name="ESRI Satellite (ArcGIS/World_Imagery, background)" checked="Qt::Checked" expanded="1" />
   </layer-tree-group>
   <projectlayers>
     <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
-      <id>obstacles_diff_mne_c5961e9f</id>
+      <id>obstacles_diff_mne_31892eb5</id>
       <datasource>./data/obstacles/montenegro/obstacles_dem_diff.geojson</datasource>
-      <layername>DEM vs obstacle base - difference (error_single_m)</layername>
+      <layername>CopDEM minus obstacle base</layername>
       <provider encoding="UTF-8">ogr</provider>
       <srs>
         <spatialrefsys>
@@ -42,12 +70,12 @@
       </srs>
       <renderer-v3 type="graduatedSymbol" attr="error_single_m" graduatedMethod="GraduatedColor" symbollevels="0" enableorderby="0" forceraster="0">
         <ranges>
-          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (DEM well below base)" render="true" uuid="{10644f3e-7583-4f48-8348-2927985e558c}" />
-          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{bda81678-a920-44c9-9da3-c2a63f9430eb}" />
-          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{3643798a-1931-420d-b64a-c3223dd12032}" />
-          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{bca7078b-2834-45f6-8f05-72bd536173af}" />
-          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{25347367-48fc-43f4-885a-e9aeca6fcbb0}" />
-          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (DEM well above base)" render="true" uuid="{01eedc14-26db-423f-b9f8-9e80942ddc55}" />
+          <range lower="-1000000.0" upper="-15" symbol="0" label="&lt; -15 m (CopDEM well below obstacle base)" render="true" uuid="{c4886fa9-6406-4a27-b078-01b2060d4148}" />
+          <range lower="-15" upper="-5" symbol="1" label="-15 to -5 m" render="true" uuid="{90bcbb5d-03d8-4f45-9729-e824078a0a9b}" />
+          <range lower="-5" upper="0" symbol="2" label="-5 to 0 m" render="true" uuid="{ae9aa6a1-079d-4740-ae41-f7b9864689a4}" />
+          <range lower="0" upper="5" symbol="3" label="0 to 5 m" render="true" uuid="{77dc1131-b8d3-4a47-94de-4227cfb94c27}" />
+          <range lower="5" upper="15" symbol="4" label="5 to 15 m" render="true" uuid="{73fafb57-fa5c-4425-b5ea-6bab795406a5}" />
+          <range lower="15" upper="1000000.0" symbol="5" label="&gt; 15 m (CopDEM well above obstacle base)" render="true" uuid="{770a8ca6-de00-44b7-b2f9-b0575900a8e8}" />
         </ranges>
         <symbols>
           <symbol type="marker" name="0" alpha="1" clip_to_extent="1" force_rhr="0">
@@ -150,7 +178,7 @@
       </renderer-v3>
       <labeling type="simple">
         <settings>
-          <text-style fieldName="'1px: ' || round(&quot;error_single_m&quot;, 1) || ' m' || char(10) || '5x5 median: ' || coalesce(round(&quot;error_5x5_median_m&quot;, 1) || ' m', 'n/a')" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="8" fontSizeUnit="Point" textColor="0,0,0,255" textOpacity="1" multilineHeight="1">
+          <text-style fieldName="'CopDEM − base: ' || round(&quot;error_single_m&quot;, 1) || ' m'" isExpression="1" fontFamily="MS Shell Dlg 2" fontSize="8" fontSizeUnit="Point" textColor="0,0,0,255" textOpacity="1" multilineHeight="1">
             <text-buffer bufferDraw="1" bufferSize="1" bufferSizeUnit="MM" bufferColor="255,255,255,255" bufferOpacity="1" bufferNoFill="0" />
           </text-style>
           <shadow shadowDraw="1" shadowUnder="0" shadowOffsetAngle="135" shadowOffsetDist="1" shadowOffsetGlobal="1" shadowOffsetUnit="MM" shadowRadius="1.5" shadowRadiusUnit="MM" shadowRadiusAlphaOnly="0" shadowOpacity="0.7" shadowColor="0,0,0,255" shadowScale="100" />
@@ -159,7 +187,7 @@
       </labeling>
     </maplayer>
     <maplayer type="vector" hasScaleBasedVisibilityFlag="0" geometry="Point" labelsEnabled="1">
-      <id>obstacles_points_mne_b019627c</id>
+      <id>obstacles_points_mne_e63b5d7a</id>
       <datasource>./data/obstacles/montenegro/obstacles_simple_points.geojson</datasource>
       <layername>Obstacles (simple points)</layername>
       <provider encoding="UTF-8">ogr</provider>
@@ -205,7 +233,7 @@
       </labeling>
     </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>egm96_undulation_mne_66c0a291</id>
+      <id>egm96_undulation_mne_79ea3092</id>
       <datasource>./data/egm96_egm2008_undulation_montenegro.tif</datasource>
       <layername>EGM96 vs EGM2008 undulation correction (m)</layername>
       <provider encoding="UTF-8">gdal</provider>
@@ -237,9 +265,9 @@
       </pipe>
     </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>dem_egm96_mne_3dcc82e6</id>
+      <id>dem_egm96_mne_8dac443d</id>
       <datasource>./data/dem_mosaic_montenegro_egm96.tif</datasource>
-      <layername>Copernicus DEM GLO-30, recalculated to EGM96</layername>
+      <layername>CopDEM, recalculated to EGM96</layername>
       <provider encoding="UTF-8">gdal</provider>
       <srs>
         <spatialrefsys>
@@ -271,9 +299,9 @@
       </pipe>
     </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>dem_mosaic_mne_e67ecf71</id>
+      <id>dem_mosaic_mne_0a696e33</id>
       <datasource>./data/dem_mosaic_montenegro.vrt</datasource>
-      <layername>Copernicus DEM GLO-30 (Montenegro mosaic, native EGM2008)</layername>
+      <layername>CopDEM, EGM2008</layername>
       <provider encoding="UTF-8">gdal</provider>
       <srs>
         <spatialrefsys>
@@ -305,7 +333,28 @@
       </pipe>
     </maplayer>
     <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
-      <id>esri_ortho_mne_2b345f21</id>
+      <id>esri_places_mne_0aae9132</id>
+      <datasource>crs=EPSG:3857&amp;format&amp;type=xyz&amp;url=https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D&amp;zmax=19&amp;zmin=0</datasource>
+      <layername>ESRI Boundaries and Places (overlay)</layername>
+      <provider encoding="UTF-8">wms</provider>
+      <srs>
+        <spatialrefsys>
+          <wkt>PROJCRS["WGS 84 / Pseudo-Mercator",BASEGEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4326]],CONVERSION["Popular Visualisation Pseudo-Mercator",METHOD["Popular Visualisation Pseudo Mercator",ID["EPSG",1024]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["False easting",0,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["easting (X)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (Y)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["unknown"],AREA["World between 85.06 S and 85.06 N"],BBOX[-85.06,-180,85.06,180]],ID["EPSG",3857]]</wkt>
+          <proj4>+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs</proj4>
+          <srid>3857</srid>
+          <authid>EPSG:3857</authid>
+          <description>WGS 84 / Pseudo-Mercator</description>
+          <projectionacronym>merc</projectionacronym>
+          <ellipsoidacronym>EPSG:7030</ellipsoidacronym>
+          <geographicflag>false</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <pipe>
+        <rasterrenderer type="singlebandcolordata" band="1" opacity="1" alphaBand="-1" />
+      </pipe>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>esri_ortho_mne_477b37fd</id>
       <datasource>crs=EPSG:3857&amp;format&amp;type=xyz&amp;url=https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D&amp;zmax=19&amp;zmin=0</datasource>
       <layername>ESRI Satellite (ArcGIS/World_Imagery, background)</layername>
       <provider encoding="UTF-8">wms</provider>

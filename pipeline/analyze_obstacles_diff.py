@@ -41,28 +41,28 @@ FIELDS = {
         "label": "Single-cell discrepancy",
         "unit": "m",
         "kind": "diverging",  # signed, centered on 0
-        "description": "DEM (single-cell, bilinear) minus obstacle base elevation, both on EGM2008. Positive = DEM reads above the true base.",
+        "description": "CopDEM reading (single-cell, bilinear) minus obstacle base elevation, both on EGM2008. Positive = CopDEM reads higher than the obstacle base.",
     },
     "error_5x5_median_m": {
         "group": "Copernicus DEM GLO-30",
         "label": "5×5-window median discrepancy",
         "unit": "m",
         "kind": "diverging",  # signed, centered on 0
-        "description": "5x5-window median DEM value minus obstacle base elevation, both on EGM2008. Positive = DEM reads above the true base.",
+        "description": "5x5-window median CopDEM reading minus obstacle base elevation, both on EGM2008. Positive = CopDEM reads higher than the obstacle base.",
     },
     "error_single_lidar_m": {
         "group": "Austria LiDAR DEM (dhm_at_lamb_10m_2018)",
         "label": "Single-cell discrepancy",
         "unit": "m",
         "kind": "diverging",
-        "description": "LiDAR DEM (single-cell, bilinear) minus obstacle base elevation, both on EGM2008. Positive = LiDAR reads above the true base. Vertical datum: GHA height (EPSG:5778, 'Adria Triest'), matched to BEV's product-line documentation and confirmed numerically, though not to this exact file's own embedded metadata. See docs/lidar_comparison.md.",
+        "description": "LiDAR DEM reading (single-cell, bilinear) minus obstacle base elevation, both on EGM2008. Positive = LiDAR reads higher than the obstacle base. Vertical datum: GHA height (EPSG:5778, 'Adria Triest'), matched to BEV's product-line documentation and confirmed numerically, though not to this exact file's own embedded metadata. See docs/lidar_comparison.md.",
     },
     "error_5x5_median_lidar_m": {
         "group": "Austria LiDAR DEM (dhm_at_lamb_10m_2018)",
         "label": "5×5-window median discrepancy",
         "unit": "m",
         "kind": "diverging",
-        "description": "5x5-window median LiDAR value minus obstacle base elevation, both on EGM2008. Window is 5x5 cells of LiDAR's native 10m grid (50m x 50m) - smaller footprint than CopDEM's 5x5-at-30m (150m x 150m); same algorithm, different physical area. See docs/lidar_comparison.md.",
+        "description": "5x5-window median LiDAR reading minus obstacle base elevation, both on EGM2008. Positive = LiDAR reads higher than the obstacle base. Window is 5x5 cells of LiDAR's native 10m grid (50m x 50m) - smaller footprint than CopDEM's 5x5-at-30m (150m x 150m); same algorithm, different physical area. See docs/lidar_comparison.md.",
     },
 }
 

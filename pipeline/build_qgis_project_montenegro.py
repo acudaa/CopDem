@@ -57,6 +57,13 @@ ESRI_XYZ_DATASOURCE = (
     "&url=https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D"
     "&zmax=19&zmin=0"
 )
+# ESRI "World Boundaries and Places" reference overlay (transparent PNG
+# tiles: country/admin boundaries and place names), drawn above the imagery.
+ESRI_PLACES_XYZ_DATASOURCE = (
+    "crs=EPSG:3857&format&type=xyz"
+    "&url=https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D"
+    "&zmax=19&zmin=0"
+)
 WEBMERCATOR_SRS_XML = """<spatialrefsys>
   <wkt>PROJCRS["WGS 84 / Pseudo-Mercator",BASEGEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4326]],CONVERSION["Popular Visualisation Pseudo-Mercator",METHOD["Popular Visualisation Pseudo Mercator",ID["EPSG",1024]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["False easting",0,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["easting (X)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing (Y)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["unknown"],AREA["World between 85.06 S and 85.06 N"],BBOX[-85.06,-180,85.06,180]],ID["EPSG",3857]]</wkt>
   <proj4>+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs</proj4>
@@ -135,9 +142,7 @@ def _build_obstacles_labeling():
 
 def _build_diff_labeling():
     expression = (
-        "'1px: ' || round(\"error_single_m\", 1) || ' m'"
-        " || char(10) || "
-        "'5x5 median: ' || coalesce(round(\"error_5x5_median_m\", 1) || ' m', 'n/a')"
+        "'CopDEM − base: ' || round(\"error_single_m\", 1) || ' m'"
     )
     return _build_label_settings(expression, with_shadow=True, quad_offset="2", offset_mm="-4")
 
@@ -175,12 +180,12 @@ def _build_diff_layer(layer_id, diff_geojson_path, layer_name):
     # build_qgis_project.py._build_diff_layer) - kept identical for visual
     # consistency across both country projects.
     ranges = [
-        (-1e6, -15, "< -15 m (DEM well below base)", "#2166ac"),
+        (-1e6, -15, "< -15 m (CopDEM well below obstacle base)", "#2166ac"),
         (-15, -5, "-15 to -5 m", "#67a9cf"),
         (-5, 0, "-5 to 0 m", "#d1e5f0"),
         (0, 5, "0 to 5 m", "#fddbc7"),
         (5, 15, "5 to 15 m", "#ef8a62"),
-        (15, 1e6, "> 15 m (DEM well above base)", "#b2182b"),
+        (15, 1e6, "> 15 m (CopDEM well above obstacle base)", "#b2182b"),
     ]
     renderer = ET.SubElement(maplayer, "renderer-v3", type="graduatedSymbol", attr="error_single_m",
                               graduatedMethod="GraduatedColor", symbollevels="0",
@@ -197,11 +202,12 @@ def _build_diff_layer(layer_id, diff_geojson_path, layer_name):
     return maplayer
 
 
-def _build_esri_background_layer(layer_id):
+def _build_esri_background_layer(layer_id, datasource=ESRI_XYZ_DATASOURCE,
+                                 name="ESRI Satellite (ArcGIS/World_Imagery, background)"):
     maplayer = ET.Element("maplayer", type="raster", hasScaleBasedVisibilityFlag="0")
     ET.SubElement(maplayer, "id").text = layer_id
-    ET.SubElement(maplayer, "datasource").text = ESRI_XYZ_DATASOURCE
-    ET.SubElement(maplayer, "layername").text = "ESRI Satellite (ArcGIS/World_Imagery, background)"
+    ET.SubElement(maplayer, "datasource").text = datasource
+    ET.SubElement(maplayer, "layername").text = name
     ET.SubElement(maplayer, "provider", encoding="UTF-8").text = "wms"
     srs = ET.SubElement(maplayer, "srs")
     srs.append(ET.fromstring(WEBMERCATOR_SRS_XML))
@@ -210,55 +216,108 @@ def _build_esri_background_layer(layer_id):
     return maplayer
 
 
-def build_project():
-    diff_id = "obstacles_diff_mne_" + uuid4().hex[:8]
-    obstacles_id = "obstacles_points_mne_" + uuid4().hex[:8]
-    undulation_id = "egm96_undulation_mne_" + uuid4().hex[:8]
-    dem_egm96_id = "dem_egm96_mne_" + uuid4().hex[:8]
-    dem_id = "dem_mosaic_mne_" + uuid4().hex[:8]
-    ortho_id = "esri_ortho_mne_" + uuid4().hex[:8]
+def build_project(country="Montenegro", code="mne", dem_vrt=DEM_VRT, dem_egm96_tif=DEM_EGM96_TIF,
+                  undulation_tif=UNDULATION_TIF, obstacles_geojson=OBSTACLES_GEOJSON,
+                  diff_geojson=DIFF_GEOJSON, output_qgs=OUTPUT_QGS):
+    """Defaults are Montenegro's. NOTE: copdem_montenegro.qgs is edited live
+    in QGIS - running with defaults overwrites those edits. Serbia
+    (run_serbia.py) passes its own paths/output."""
+    diff_id = f"obstacles_diff_{code}_" + uuid4().hex[:8]
+    obstacles_id = f"obstacles_points_{code}_" + uuid4().hex[:8]
+    undulation_id = f"egm96_undulation_{code}_" + uuid4().hex[:8]
+    dem_egm96_id = f"dem_egm96_{code}_" + uuid4().hex[:8]
+    dem_id = f"dem_mosaic_{code}_" + uuid4().hex[:8]
+    ortho_id = f"esri_ortho_{code}_" + uuid4().hex[:8]
+    places_id = f"esri_places_{code}_" + uuid4().hex[:8]
 
-    qgis_root = ET.Element("qgis", projectname="CopDem - Montenegro DEM Validation", version="3.34.0")
-    ET.SubElement(qgis_root, "title").text = "CopDem - Montenegro DEM Validation"
+    title = f"CopDem - {country} DEM Validation"
+    qgis_root = ET.Element("qgis", projectname=title, version="3.34.0")
+    ET.SubElement(qgis_root, "title").text = title
     ET.SubElement(qgis_root, "homePath", path="")
 
+    # Project CRS = EPSG:3857, the ESRI basemap's native CRS (as the user set
+    # it in the live Austria/Montenegro projects). Vector/raster data stay in
+    # EPSG:4326 and are reprojected on the fly.
+    #
+    # BUG FIXED HERE: QGIS only honours <projectCrs> when the project property
+    # SpatialRefSys/ProjectionsEnabled = 1. Without it the project opens with
+    # NO CRS, on-the-fly reprojection is off, and degree-based data and the
+    # metre-based basemap are drawn in raw coordinates - i.e. "misaligned"
+    # (verified by headless render with PyQGIS: project CRS came back empty).
     project_crs = ET.SubElement(qgis_root, "projectCrs")
-    project_crs.append(ET.fromstring(WGS84_SRS_XML))
+    project_crs.append(ET.fromstring(WEBMERCATOR_SRS_XML))
+    props = ET.SubElement(qgis_root, "properties")
+    srs_props = ET.SubElement(props, "SpatialRefSys")
+    ET.SubElement(srs_props, "ProjectionsEnabled", type="int").text = "1"
 
+    # Open zoomed to the obstacles (+ margin), in EPSG:3857 metres.
+    import json
+    with open(obstacles_geojson, encoding="utf-8") as f:
+        coords = [ft["geometry"]["coordinates"] for ft in json.load(f)["features"]]
+    lons = [c[0] for c in coords]; lats = [c[1] for c in coords]
+    margin = 0.15
+
+    def _merc(lon, lat):
+        import math
+        r = 6378137.0
+        return r * math.radians(lon), r * math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
+
+    x0, y0 = _merc(min(lons) - margin, min(lats) - margin)
+    x1, y1 = _merc(max(lons) + margin, max(lats) + margin)
+    canvas = ET.SubElement(qgis_root, "mapcanvas", name="theMapCanvas", annotationsVisible="1")
+    ET.SubElement(canvas, "units").text = "meters"
+    ext = ET.SubElement(canvas, "extent")
+    for tag, val in (("xmin", x0), ("ymin", y0), ("xmax", x1), ("ymax", y1)):
+        ET.SubElement(ext, tag).text = f"{val:.3f}"
+    ET.SubElement(canvas, "rotation").text = "0"
+    dest = ET.SubElement(canvas, "destinationsrs")
+    dest.append(ET.fromstring(WEBMERCATOR_SRS_XML))
+
+    # Layer names follow the user's live renames in copdem_austria.qgs /
+    # copdem_montenegro.qgs. The three full-country rasters are OPAQUE and
+    # sit above the ESRI background, so they start unchecked (as the user
+    # set them in both live projects) - otherwise the background orthophoto
+    # is completely hidden on open.
+    names = {
+        diff_id: "CopDEM minus obstacle base",
+        obstacles_id: "Obstacles (simple points)",
+        undulation_id: "EGM96 vs EGM2008 undulation correction (m)",
+        dem_egm96_id: "CopDEM, recalculated to EGM96",
+        dem_id: "CopDEM, EGM2008",
+        places_id: "ESRI Boundaries and Places (overlay)",
+        ortho_id: "ESRI Satellite (ArcGIS/World_Imagery, background)",
+    }
     layer_tree = ET.SubElement(qgis_root, "layer-tree-group")
-    ET.SubElement(layer_tree, "layer-tree-layer", providerKey="ogr", id=diff_id,
-                  name="DEM vs obstacle base - difference (error_single_m)")
-    ET.SubElement(layer_tree, "layer-tree-layer", providerKey="ogr", id=obstacles_id,
-                  name="Obstacles (simple points)")
-    ET.SubElement(layer_tree, "layer-tree-layer", providerKey="gdal", id=undulation_id,
-                  name="EGM96 vs EGM2008 undulation correction (m)")
-    ET.SubElement(layer_tree, "layer-tree-layer", providerKey="gdal", id=dem_egm96_id,
-                  name="Copernicus DEM GLO-30, recalculated to EGM96")
-    ET.SubElement(layer_tree, "layer-tree-layer", providerKey="gdal", id=dem_id,
-                  name="Copernicus DEM GLO-30 (Montenegro mosaic, native EGM2008)")
-    ET.SubElement(layer_tree, "layer-tree-layer", providerKey="wms", id=ortho_id,
-                  name="ESRI Satellite (ArcGIS/World_Imagery, background)")
+    for layer_id, provider, checked in [
+        (diff_id, "ogr", True), (obstacles_id, "ogr", True),
+        (undulation_id, "gdal", False), (dem_egm96_id, "gdal", False),
+        (dem_id, "gdal", False), (places_id, "wms", True), (ortho_id, "wms", True),
+    ]:
+        ET.SubElement(layer_tree, "layer-tree-layer", providerKey=provider, id=layer_id,
+                      name=names[layer_id],
+                      checked="Qt::Checked" if checked else "Qt::Unchecked", expanded="1")
 
-    with __import__("rasterio").open(UNDULATION_TIF) as src:
+    with __import__("rasterio").open(undulation_tif) as src:
         import numpy as np
         data = src.read(1, out_shape=(1, max(1, src.height // 10), max(1, src.width // 10)))
         u_vmin, u_vmax = float(np.nanmin(data)), float(np.nanmax(data))
 
     project_layers = ET.SubElement(qgis_root, "projectlayers")
-    project_layers.append(_build_diff_layer(diff_id, DIFF_GEOJSON, "DEM vs obstacle base - difference (error_single_m)"))
-    project_layers.append(_build_points_layer(obstacles_id, OBSTACLES_GEOJSON, "Obstacles (simple points)"))
+    project_layers.append(_build_diff_layer(diff_id, diff_geojson, names[diff_id]))
+    project_layers.append(_build_points_layer(obstacles_id, obstacles_geojson, names[obstacles_id]))
     project_layers.append(_build_diverging_raster_layer(
-        undulation_id, UNDULATION_TIF, "EGM96 vs EGM2008 undulation correction (m)", u_vmin, u_vmax))
-    project_layers.append(_build_dem_layer(dem_egm96_id, DEM_EGM96_TIF, "Copernicus DEM GLO-30, recalculated to EGM96"))
-    project_layers.append(_build_dem_layer(dem_id, DEM_VRT, "Copernicus DEM GLO-30 (Montenegro mosaic, native EGM2008)"))
+        undulation_id, undulation_tif, names[undulation_id], u_vmin, u_vmax))
+    project_layers.append(_build_dem_layer(dem_egm96_id, dem_egm96_tif, names[dem_egm96_id]))
+    project_layers.append(_build_dem_layer(dem_id, dem_vrt, names[dem_id]))
+    project_layers.append(_build_esri_background_layer(places_id, ESRI_PLACES_XYZ_DATASOURCE, names[places_id]))
     project_layers.append(_build_esri_background_layer(ortho_id))
 
     tree = ET.ElementTree(qgis_root)
     ET.indent(tree, space="  ")
-    tree.write(OUTPUT_QGS, encoding="UTF-8", xml_declaration=True)
-    print(f"wrote {OUTPUT_QGS}")
+    tree.write(output_qgs, encoding="UTF-8", xml_declaration=True)
+    print(f"wrote {output_qgs}")
 
-    ET.parse(OUTPUT_QGS)
+    ET.parse(output_qgs)
     print("re-parsed OK (well-formed XML)")
 
 

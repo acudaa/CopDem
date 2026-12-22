@@ -22,6 +22,22 @@ what a column in the output data means.
     build the QGIS visualization inputs (see [docs/qgis_project.md](docs/qgis_project.md))
   - `_rasterio_compat.py` — a Windows/rasterio DLL-load workaround; import
     it before `rasterio` in any script that needs it
+- **Montenegro and Serbia** — both sourced from the joint SMATSA VFR AIP
+  ENR 5.4 PDF. See [docs/montenegro.md](docs/montenegro.md) and
+  [docs/serbia.md](docs/serbia.md). Each runs end to end with
+  `python pipeline/run_serbia.py` / `python pipeline/run_montenegro.py`
+  (shared steps in `run_enr54.py`, shared Word report template in
+  `word_report_enr54.py`). QGIS projects: `copdem_montenegro.qgs`,
+  `copdem_serbia.qgs`.
+- **Global DEMs vs Swiss LiDAR at Sion airport (LSGS)** — an illustration, no
+  analysis: Copernicus DEM GLO-30, SRTM GL1, ALOS AW3D30, swissALTI3D (LiDAR
+  DTM, 0.5/2 m) and swissSURFACE3D Raster (LiDAR DSM, 0.5 m) stacked over the
+  airport, the town of Sion and the valley slopes.
+  `python pipeline/dems_sion.py fetch` downloads and clips them to
+  `data/dems_sion/`; `... qgis` writes **`copdem_dems_sion.qgs`** (models in a
+  mutually exclusive group, hillshade over a shared elevation tint);
+  `... tiles <dir>` makes the web tiles for the 2D/3D viewer, which lives in
+  acudaa/copmobsite at `dev/dems/` (served at `/dems/` on the dev deploy).
 - **`copdem_austria.qgs`** (+ `copdem_austria_attachments.zip`) — the QGIS
   project. **Now edited live in QGIS, not regenerated from
   `build_qgis_project.py`** — see [docs/qgis_project.md](docs/qgis_project.md)'s
