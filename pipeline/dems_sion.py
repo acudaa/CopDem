@@ -28,6 +28,8 @@ Areas (LV95, km):
     python pipeline/dems_sion.py fetch          # download + clip to data/dems_sion/
     python pipeline/dems_sion.py tiles <dir>    # terrarium web tiles -> <dir>
     python pipeline/dems_sion.py qgis           # write copdem_dems_sion.qgs
+    python pipeline/dems_sion.py cogs           # COGs -> data/dems_sion/cogs/
+    python pipeline/dems_sion.py upload         # COGs -> Cloudflare R2
 
 The web viewer that uses the tiles lives in acudaa/copmobsite, dev/dems/.
 """
@@ -384,17 +386,16 @@ def render_tiles(layers, out_dir, dem_zooms, step, dem_box=None):
                 p = out_dir / "shade" / str(z) / str(x) / f"{y}.jpg"
                 p.parent.mkdir(parents=True, exist_ok=True)
                 Image.fromarray(shade_rgb(h, cell)).save(p, "JPEG", quality=72, optimize=True)
-                ranges["shade"].setdefault(z, [x, x, y, y])
+                written = ["shade"]
                 if z in dem_zooms and (dem_box is None or z < max(dem_zooms)
                                        or (x in tile_range(z, dem_box)[0] and y in tile_range(z, dem_box)[1])):
                     p = out_dir / "dem" / str(z) / str(x) / f"{y}.webp"
                     p.parent.mkdir(parents=True, exist_ok=True)
                     terrarium(h[1:-1, 1:-1], step).save(p, "WEBP", lossless=True, quality=100, method=4)
-                    ranges["dem"].setdefault(z, [x, x, y, y])
-                for kind in ("shade", "dem"):
-                    r = ranges[kind].get(z)
-                    if r:
-                        r[:] = [min(r[0], x), max(r[1], x), min(r[2], y), max(r[3], y)]
+                    written.append("dem")
+                for kind in written:  # only the kinds this tile was written for
+                    r = ranges[kind].setdefault(z, [x, x, y, y])
+                    r[:] = [min(r[0], x), max(r[1], x), min(r[2], y), max(r[3], y)]
     for s, _, _ in srcs:
         s.close()
     return ranges
@@ -449,5 +450,8 @@ if __name__ == "__main__":
     elif cmd == "qgis":
         import dems_sion_qgis
         dems_sion_qgis.build()
+    elif cmd in ("cogs", "upload"):
+        import dems_sion_cogs
+        dems_sion_cogs.build() if cmd == "cogs" else dems_sion_cogs.upload()
     else:
         sys.exit(__doc__)

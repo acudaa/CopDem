@@ -38,6 +38,9 @@ what a column in the output data means.
   mutually exclusive group, hillshade over a shared elevation tint);
   `... tiles <dir>` makes the web tiles for the 2D/3D viewer, which lives in
   acudaa/copmobsite at `dev/dems/` (served at `/dems/` on the dev deploy).
+  `... cogs` builds one cloud-optimised GeoTIFF per dataset and `... upload`
+  puts them in the public R2 bucket under `dems/sion/v1/` (settings in `.env`,
+  see `pipeline/r2.py`).
 - **`copdem_austria.qgs`** (+ `copdem_austria_attachments.zip`) — the QGIS
   project. **Now edited live in QGIS, not regenerated from
   `build_qgis_project.py`** — see [docs/qgis_project.md](docs/qgis_project.md)'s
